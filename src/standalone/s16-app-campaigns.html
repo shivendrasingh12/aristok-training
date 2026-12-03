@@ -1,0 +1,509 @@
+<title>Google App Campaigns Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday learning for a paid-media team; precise, calm, hands-on
+   IDEA a control panel: one app feeding many Google surfaces, with dials the trainee turns
+   PICTURE the live network fan-out: app at the source, tokens travelling to five surfaces
+   COLOUR aluminium ground, black ink, orange pointer; mid grey for secondary marks
+   TYPE Geist 600/700 headings + Geist text
+   LAYOUT title across the top, network picture full width beneath; labs as panels, controls left, result right; stack under 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#E9EAEC,#141517);--panel:light-dark(#F7F7F8,#1D1F22);--panel2:light-dark(#DFE1E4,#272A2E);
+--ink:light-dark(#141517,#ECEDEF);--muted:light-dark(#50555E,#A3A8B1);--line:light-dark(#C7CAD0,#363A40);
+--or:light-dark(#E04600,#FF6A26);--or-soft:light-dark(#FFE3D4,#3A2418);--grey:light-dark(#8A8F98,#7C818A);
+--good:light-dark(#1E6E4E,#5CC596);--onor:#FFFFFF}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:9}
+h1,h2,h3,h4{margin:0;line-height:1.08;letter-spacing:-.02em;font-weight:700}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px;border-radius:6px}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding-block:8px}
+nav b{font-weight:700;margin-right:10px;white-space:nowrap}
+nav a{white-space:nowrap;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:6px 10px;border-radius:999px}
+nav a:hover{background:var(--panel2);color:var(--ink)}
+nav .split{width:1px;height:20px;background:var(--line);margin:0 6px;flex:none}
+header{padding-block:40px 8px}
+header h1{font-size:clamp(34px,4.6vw,52px);max-width:16ch}
+header .sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+header p{color:var(--muted);font-size:18px;max-width:58ch;margin-top:14px}
+.legend-k{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend-k i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.fig{position:relative}
+#net{height:320px;margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#net svg{position:absolute;inset:0;width:100%;height:100%}
+.part{padding-block:40px 8px}
+.part h2.p{font-size:clamp(28px,3.4vw,40px)}
+.part .pd{color:var(--muted);margin-top:8px;max-width:64ch}
+section.ch{padding-block:44px;border-top:1px solid var(--line)}
+.ch h2{font-size:clamp(26px,3vw,36px);max-width:26ch}
+.ch .q{color:var(--or);font-weight:600;font-size:15px;margin-bottom:8px}
+.ans{margin:18px 0 22px;max-width:78ch;font-size:17px;background:var(--panel);border-left:5px solid var(--or);border-radius:0 14px 14px 0;padding:14px 18px}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:18px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:var(--panel2)}
+.lh h3{font-size:18px;letter-spacing:-.01em}
+.lh span{font-size:13.5px;color:var(--muted)}
+.lb{padding:18px;display:grid;gap:18px}
+.two{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+.t{display:block;font-weight:600;font-size:14.5px;margin-bottom:8px}
+.seg{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:44px}
+.opt:hover{border-color:var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--or);background:var(--or-soft)}
+.opt .d{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);margin-top:4px}
+.opt[aria-pressed=true] .d{border-color:var(--or);background:var(--or)}
+.opt small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+.out h4{font-size:22px;margin-bottom:6px}
+.note{background:var(--or-soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.fine{font-size:13px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px}
+.kv>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kv .n{font-size:26px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.kv .l{font-size:13px;color:var(--muted)}
+label.f{display:grid;gap:5px;font-size:14px;font-weight:600}
+input[type=number],input[type=text],select{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;font-size:16px;width:100%}
+input[type=range]{width:100%;accent-color:var(--or)}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:8px;align-content:start}
+.card.on{border-color:var(--or);box-shadow:0 0 0 2px var(--or)}
+.card h3{font-size:20px}
+.card .abbr{font-size:13px;font-weight:600;color:var(--or)}
+.card ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--muted);display:grid;gap:4px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);font-weight:600;font-size:13.5px}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:150px minmax(0,1fr) 86px;gap:10px;align-items:center;font-size:14.5px}
+.br .tr{height:22px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.br .tr i{display:block;height:100%;background:var(--grey);border-radius:6px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.br.hi .tr i{background:var(--or)}
+.br .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slot{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14.5px}
+.pips{display:flex;flex-wrap:wrap;gap:4px}
+.pips i{width:12px;height:12px;border-radius:3px;background:var(--panel2);border:1px solid var(--line)}
+.pips i.on{background:var(--or);border-color:var(--or)}
+.step{display:flex;gap:6px}
+.step button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
+.cov{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cov div{border-radius:12px;padding:10px;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.cov b{display:block;font-size:14px}
+.cov .m{height:6px;border-radius:3px;background:var(--panel2);margin-top:8px;overflow:hidden}
+.cov .m i{display:block;height:100%;background:var(--or);transition:width .4s}
+.cnt{font-size:13px;color:var(--muted)}
+.cnt.bad{color:var(--or);font-weight:600}
+.assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.as{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);display:grid;gap:6px}
+.as .ty{font-size:12.5px;color:var(--muted);font-weight:600}
+.as .tx{font-weight:600;font-size:15px;line-height:1.3}
+.lab-l{justify-self:start;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px}
+.lab-l.Best{background:var(--ink);color:var(--bg)}
+.lab-l.Good{background:var(--panel2);color:var(--ink)}
+.lab-l.Low{background:var(--or);color:var(--onor)}
+.lab-l.Learning{border:1px dashed var(--muted);color:var(--muted)}
+.as .mm{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.thumb{height:64px;border-radius:10px;background:var(--panel2);position:relative;overflow:hidden}
+.rca{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px}
+.rsteps{display:grid;gap:6px;align-content:start}
+.rsteps button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14.5px}
+.rsteps button[aria-current=true]{border-color:var(--or);background:var(--or-soft)}
+.rsteps button.done{color:var(--muted)}
+.qz{display:grid;gap:12px}
+.qq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.qq .qt{font-weight:600;margin-bottom:10px}
+.qq .o{display:grid;gap:7px}
+.qq button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:15px}
+.qq button.r{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg))}
+.qq button.w{border-color:var(--or);background:var(--or-soft)}
+.qq .fb{margin-top:8px;font-size:14.5px}
+.verify{border:1px dashed var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);font-size:15px}
+.verify ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px}
+footer{padding-block:28px 48px;color:var(--muted);font-size:13.5px}
+#lineFig{height:240px}
+#lineFig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+@media(max-width:860px){.two,.rca{grid-template-columns:minmax(0,1fr)}.cards3{grid-template-columns:minmax(0,1fr)}.cov{grid-template-columns:repeat(3,minmax(0,1fr))}header .sub{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){#net{height:420px}.br{grid-template-columns:96px minmax(0,1fr) 70px;font-size:13.5px}.slot{grid-template-columns:minmax(0,1fr) auto}.slot .pips{grid-column:1/-1;order:3}.cov{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:7px 6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<nav class="band"><div class="wrap">
+<b>App Campaigns Lab</b>
+<a href="#what">Inventory</a><a href="#versions">Versions</a><a href="#bidding">Bidding</a><a href="#creative">Creatives</a><a href="#optimise">Optimisations</a><a href="#signals">Audience signals</a>
+<span class="split"></span>
+<a href="#network">Network</a><a href="#assets">Assets</a><a href="#placements">Placements</a><a href="#adgroups">Ad groups</a><a href="#siganalysis">Signal analysis</a><a href="#rca">Insight walkthrough</a><a href="#quiz">Quiz</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+<div class="sub">
+<div><h1>Google App campaigns, one control panel at a time</h1>
+<p>Still called UAC on most teams. Turn the dials in each lab to see what changes: where ads show, what the bidder chases, which assets it needs, and how to read the reports.</p></div>
+<div class="legend-k"><span><i style="background:var(--or)"></i>Install or action</span><span><i style="background:var(--grey)"></i>Impression</span></div>
+</div>
+<div class="fig" id="net" role="img" aria-label="One app's assets flow out to Google Search, Google Play, YouTube, Discover and the Display Network including AdMob"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<div class="part"><h2 class="p">Part 1: how App campaigns work</h2><p class="pd">Six questions on setup. The truck-booking app in the examples is a stand-in for an intra-city logistics app; every number on this page is a teaching example.</p></div>
+
+<section class="ch" id="what">
+<p class="q">What is UAC, and what inventory does it cover?</p>
+<h2>One campaign, every Google surface</h2>
+<p class="ans"><b>Short answer:</b> UAC (Universal App Campaigns) is now called <b>App campaigns</b> in Google Ads. You give Google an app, a goal, a budget, a target and a set of assets. Google builds the ads and decides where they run: Google Search, Google Play, YouTube, Discover, the Google Display Network (including Gmail and other apps) and AdMob. You don’t pick keywords, placements or audiences.</p>
+<div class="lab"><div class="lh"><h3>Lab: pick a surface</h3><span>What shows there, and which of your assets it uses</span></div>
+<div class="lb two">
+<div><span class="t">Surface</span><div class="seg" id="surfSeg"></div></div>
+<div class="out" id="surfOut"></div>
+</div></div>
+</section>
+
+<section class="ch" id="versions">
+<p class="q">What are the versions of UAC?</p>
+<h2>Three subtypes, three jobs</h2>
+<p class="ans"><b>Short answer:</b> <b>ACi</b> (App campaigns for installs) finds new users. <b>ACe</b> (App campaigns for engagement) brings back people who already have the app. <b>ACpre</b> (App pre-registration) collects sign-ups before an Android launch.</p>
+<div class="lab"><div class="lh"><h3>Lab: what does the client need?</h3><span>Pick a brief; the matching subtype lights up</span></div>
+<div class="lb">
+<div class="chips" id="briefChips"></div>
+<div class="cards3" id="subCards">
+<div class="card" data-k="aci"><span class="abbr">ACi</span><h3>App installs</h3><ul><li>Goal: new users</li><li>Bids to installs, in-app actions or value</li><li>Android and iOS</li><li>Audience signals can be added per ad group</li></ul></div>
+<div class="card" data-k="ace"><span class="abbr">ACe</span><h3>App engagement</h3><ul><li>Goal: existing users take an action again</li><li>Needs an audience list of app users</li><li>Deep links send users to the right screen</li><li>Bids: tCPA or tROAS</li></ul></div>
+<div class="card" data-k="acpre"><span class="abbr">ACpre</span><h3>Pre-registration</h3><ul><li>Goal: sign-ups before launch</li><li>Android (Google Play) only</li><li>Bid: target cost per pre-registration</li><li>Only countries where pre-registration is open</li></ul></div>
+</div>
+<p class="note" id="briefOut">Pick a brief above.</p>
+</div></div>
+</section>
+
+<section class="ch" id="bidding">
+<p class="q">What bidding strategies does UAC offer?</p>
+<h2>Every strategy is a target the bidder chases</h2>
+<p class="ans"><b>Short answer:</b> choose what to optimise for (installs, an in-app action, or action value) and whether to set a target. With a target you get tCPI, tCPA or tROAS; without one you get Maximise conversions or Maximise conversion value, which spend the full budget.</p>
+<div class="lab"><div class="lh"><h3>Lab: build the bid strategy</h3><span>Change any setting; the strategy and the daily maths update</span></div>
+<div class="lb two">
+<div style="display:grid;gap:14px">
+<div><span class="t">Subtype</span><div class="chips" id="bSub"></div></div>
+<div><span class="t">Optimise for</span><div class="seg" id="bFocus"></div></div>
+<label class="opt" style="cursor:pointer"><input type="checkbox" id="bTarget" checked style="width:20px;height:20px;accent-color:var(--or)"><span><b>Set a target</b><small>Untick to let Google spend the full budget for maximum volume or value</small></span></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<label class="f">Daily budget (₹)<input type="number" id="bBud" value="60000" min="0" step="1000"></label>
+<label class="f" id="bTgtWrap"><span id="bTgtLbl">Target (₹)</span><input type="number" id="bTgt" value="200" min="1" step="1"></label>
+</div>
+</div>
+<div style="display:grid;gap:12px">
+<div class="out"><h4 id="bName"></h4><p id="bWhat"></p></div>
+<div class="kv" id="bKv"></div>
+<p class="note" id="bTip"></p>
+<p class="fine">Google’s own example: a daily budget of 100 with a target CPI of 2 aims for about 50 installs a day. The budget-multiple guide (50× target CPI, 10× target CPA) is a common rule of thumb; check Google’s current best-practice page.</p>
+</div>
+</div></div>
+</section>
+
+<section class="ch" id="creative">
+<p class="q">What creative formats does UAC use?</p>
+<h2>Five asset types, mixed by Google into ads</h2>
+<p class="ans"><b>Short answer:</b> text (up to 5 headlines of 30 characters and 5 descriptions of 90), up to 20 images, up to 20 YouTube-hosted videos (landscape, portrait or square), and up to 20 HTML5 playables per ad group. Google also pulls your store listing. More variety means more placements you’re eligible for.</p>
+<div class="lab"><div class="lh"><h3>Lab: fill the asset slots</h3><span>Watch which surfaces you can cover</span></div>
+<div class="lb">
+<div style="display:grid;gap:10px" id="slots"></div>
+<div class="cov" id="cov"></div>
+<div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<label class="f">Try a headline (30 characters max)<input type="text" id="hl" value="Book a mini truck in minutes"><span class="cnt" id="hlC"></span></label>
+<label class="f">Try a description (90 characters max)<input type="text" id="ds" value="Transparent prices, live tracking and verified drivers for every intra-city delivery."><span class="cnt" id="dsC"></span></label>
+</div>
+<p class="fine">Policy note from Google: images are disapproved if “Download” or “Install” is written over them. Video tip: show the app in the first two to three seconds; vary length roughly 10 to 30 seconds.</p>
+</div></div>
+</section>
+
+<section class="ch" id="optimise">
+<p class="q">What optimisations are available on UAC?</p>
+<h2>Few levers, so pull the right one</h2>
+<p class="ans"><b>Short answer:</b> you control the goal (conversion event), the target, the budget, the assets and how they’re grouped into ad groups, audience signals, deep links, and exclusions. Everything else is Google’s. Most problems are solved by one of these, changed gently.</p>
+<div class="lab"><div class="lh"><h3>Lab: symptom to lever</h3><span>Pick what you’re seeing in the account</span></div>
+<div class="lb two">
+<div class="seg" id="symSeg"></div>
+<div class="out" id="symOut"></div>
+</div></div>
+</section>
+
+<section class="ch" id="signals">
+<p class="q">What are audience signals in UAC?</p>
+<h2>A hint, not a fence</h2>
+<p class="ans"><b>Short answer:</b> in ACi you can attach an audience (for example app users or Firebase lists, or a customer list) to an ad group. It tells Google who your best users look like so learning starts faster. It doesn’t restrict delivery. It works with every ACi bid strategy, is set per ad group, and can take up to two weeks to have full effect. In ACe, by contrast, the audience list <b>is</b> the targeting.</p>
+<div class="lab"><div class="lh"><h3>Lab: signal or targeting?</h3><span>Same list, different subtype</span></div>
+<div class="lb two">
+<div style="display:grid;gap:12px">
+<div><span class="t">Campaign</span><div class="chips" id="sgSub"></div></div>
+<label class="opt" style="cursor:pointer"><input type="checkbox" id="sgOn" checked style="width:20px;height:20px;accent-color:var(--or)"><span><b>Attach “Placed 3+ orders · 90 days”</b><small>An app-user list from Firebase or the MMP</small></span></label>
+<p class="fine">Lists must match the campaign’s platform: an iOS campaign needs iOS device IDs.</p>
+</div>
+<div class="out"><svg id="sgSvg" viewBox="0 0 520 220" role="img" aria-label="Who the campaign can reach" style="width:100%;height:auto"></svg><p id="sgTxt" style="margin-top:8px"></p></div>
+</div></div>
+</section>
+
+<div class="part"><h2 class="p">Part 2: analysis and insights</h2><p class="pd">One illustrative account all the way through: a truck-booking app on Android, ACi bidding to a first order. The order numbers come from the MMP, joined to Google’s data.</p></div>
+
+<section class="ch" id="network">
+<p class="q">Network-level analysis</p>
+<h2>Display wins on CPI and loses on cost per order</h2>
+<p class="ans">Segment the campaign by network (Report editor’s “App network performance” report, or Segment › Network). Then join post-install events from the MMP. The cheapest installs are often the weakest users.</p>
+<div class="lab"><div class="lh"><h3>Lab: switch the metric</h3><span>Same week, four networks</span></div>
+<div class="lb">
+<div class="chips" id="nwMet"></div>
+<div class="bars" id="nwBars"></div>
+<p class="note" id="nwTxt"></p>
+<div class="scroll"><table id="nwTbl"></table></div>
+</div></div>
+</section>
+
+<section class="ch" id="assets">
+<p class="q">Asset analysis (creatives and text)</p>
+<h2>Read the labels, then the numbers behind them</h2>
+<p class="ans">The asset report rates each asset Low, Good or Best against assets of the same type, and shows Learning while there’s too little data. Replace Low assets that have had real volume; keep Best ones and make more like them.</p>
+<div class="lab"><div class="lh"><h3>Lab: filter and decide</h3><span>Click an asset to see the call</span></div>
+<div class="lb">
+<div class="chips" id="asF"></div>
+<div class="assets" id="asGrid"></div>
+<p class="note" id="asTxt">Click any asset.</p>
+</div></div>
+</section>
+
+<section class="ch" id="placements">
+<p class="q">App campaigns placement-level analysis</p>
+<h2>Placement reports show where, not how well</h2>
+<p class="ans">Report editor › “App campaigns placement” lists the apps, sites and channels your ads ran on. For now Google gives <b>impressions only</b>, so judge quality with the MMP’s publisher or site-ID data, and use the report mainly for brand safety.</p>
+<div class="lab"><div class="lh"><h3>Lab: add the MMP view</h3><span>Top placements by impressions</span></div>
+<div class="lb">
+<label class="opt" style="cursor:pointer;max-width:420px"><input type="checkbox" id="plJoin" style="width:20px;height:20px;accent-color:var(--or)"><span><b>Join MMP installs and first orders</b><small>Sub-publisher data, if your MMP receives it</small></span></label>
+<div class="scroll"><table id="plTbl"></table></div>
+<p class="note" id="plTxt"></p>
+</div></div>
+</section>
+
+<section class="ch" id="adgroups">
+<p class="q">Ad group analysis</p>
+<h2>Ad groups are creative themes. Compare them on orders</h2>
+<p class="ans">In ACi an ad group is a bundle of assets around one message (and optionally one audience signal). It shares the campaign’s bid and budget, so compare ad groups on cost per first order and share of spend, not installs alone.</p>
+<div class="lab"><div class="lh"><h3>Lab: sort the ad groups</h3><span>Click a column</span></div>
+<div class="lb">
+<div class="chips" id="agSort"></div>
+<div class="bars" id="agBars"></div>
+<p class="note" id="agTxt"></p>
+</div></div>
+</section>
+
+<section class="ch" id="siganalysis">
+<p class="q">Audience signals analysis</p>
+<h2>Give a signal two weeks before you judge it</h2>
+<p class="ans">Run two ad groups with the same assets, one with the signal and one without, and compare cost per first order week by week. Google says full effect can take up to two weeks, so a week-one result is noise.</p>
+<div class="lab"><div class="lh"><h3>Lab: weekly cost per first order</h3><span>Drag to choose the week you’d decide on</span></div>
+<div class="lb">
+<div class="fig" id="lineFig"></div>
+<label class="f">Decide at week <span id="wkO">1</span><input type="range" id="wk" min="1" max="6" value="1"></label>
+<p class="note" id="wkTxt"></p>
+</div></div>
+</section>
+
+<section class="ch" id="rca">
+<p class="q">Insights with an example</p>
+<h2>Cost per order rose 32% while CPI stayed flat</h2>
+<p class="ans">A real-shaped investigation, step by step. Walk the team through it in order: each check rules something out before the next.</p>
+<div class="lab"><div class="lh"><h3>Lab: walk the root cause</h3><span>Click each step</span></div>
+<div class="lb rca">
+<div class="rsteps" id="rSteps"></div>
+<div class="out" id="rOut"></div>
+</div></div>
+</section>
+
+<section class="ch" id="quiz">
+<h2>Check yourself</h2>
+<p class="fine" id="qs" style="margin:8px 0 14px">0 of 6 answered</p>
+<div class="qz" id="qz"></div>
+</section>
+
+<section class="ch">
+<div class="verify"><b>Verify before quoting to a client.</b> Google changes App campaigns often.
+<ul>
+<li>Checked against Google Ads Help (Dec 2026): inventory list; ACi, ACe and ACpre subtypes; bid strategy options; asset limits (5 headlines of 30, 5 descriptions of 90, 20 images, 20 videos, 20 HTML5 per ad group); audience signals for ACi at ad-group level with up to two weeks to integrate; placement report shows impressions only.</li>
+<li>Not verified: the 50× / 10× budget rule of thumb; exact current names of network segments; which exclusions (content, placement, negative keyword lists) your account can apply to App campaigns.</li>
+<li>Google’s Oct 2026 channel priority controls cover Search, Shopping, Performance Max and Demand Gen; reports I found don’t mention App campaigns.</li>
+<li>All account data, app names and placements on this page are illustrative.</li>
+</ul></div>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap">Aristok paid media training: Google App campaigns. Companion to the retargeting lab.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+
+/* hero network */
+const SURF=[['Google Search','Search results for app terms'],['Google Play','Search, home and related apps'],['YouTube','Video in-stream and feeds'],['Discover','Feed cards on Android'],['Display & AdMob','Apps, sites and Gmail']];
+const net=$('net');
+const drawNet=()=>{const W=net.clientWidth,H=net.clientHeight,v=W<520;let s='';
+ const ax=v?W/2:Math.max(90,W*.12),ay=v?50:H/2;
+ const pts=SURF.map((x,i)=>v?[W*.5+(i%2?W*.2:-W*.2)*(i?1:0),110+i*58]:[W*.78,40+i*(H-80)/4]);
+ pts.forEach((p,i)=>{const d=v?`M${ax} ${ay+26} C ${ax} ${p[1]-30}, ${p[0]} ${p[1]-40}, ${p[0]} ${p[1]-14}`:`M${ax+44} ${ay} C ${W*.4} ${ay}, ${W*.5} ${p[1]}, ${p[0]-14} ${p[1]}`;
+  s+=`<path id="pp${i}" d="${d}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+  for(let k=0;k<3;k++){const c=k==2?'var(--or)':'var(--grey)';s+=`<circle r="${k==2?6:4}" fill="${c}"><animateMotion dur="${3+i*.4}s" begin="${-(k*1.1+i*.3)}s" repeatCount="indefinite"><mpath href="#pp${i}"/></animateMotion></circle>`}});
+ s+=`<rect x="${ax-44}" y="${ay-26}" width="88" height="52" rx="14" fill="var(--ink)"/><rect x="${ax-22}" y="${ay-12}" width="24" height="24" rx="6" fill="var(--or)"/><rect x="${ax+8}" y="${ay-8}" width="22" height="5" rx="2" fill="var(--bg)"/><rect x="${ax+8}" y="${ay+3}" width="14" height="5" rx="2" fill="var(--grey)"/>`;
+ if(!v)s+=`<text x="${ax}" y="${ay+48}" text-anchor="middle" font-size="14" fill="var(--muted)">Your app + assets</text>`;
+ pts.forEach((p,i)=>{const tx=v?p[0]:p[0];s+=`<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="${v?tx:tx+22}" y="${v?p[1]+30:p[1]-2}" text-anchor="${v?'middle':'start'}" font-size="15" font-weight="600" fill="var(--ink)">${SURF[i][0]}</text>`+(v?'':`<text x="${tx+22}" y="${p[1]+16}" font-size="13" fill="var(--muted)">${SURF[i][1]}</text>`)});
+ net.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;};
+const roN=new ResizeObserver(drawNet);roN.observe(net);
+
+const seg=(el,items,cur,cb,cls='opt')=>{const box=$(el);box.innerHTML=items.map(([k,a,b])=>cls=='opt'?`<button type="button" class="opt" data-k="${k}" aria-pressed="${k==cur}"><span class="d"></span><span><b>${a}</b>${b?`<small>${b}</small>`:''}</span></button>`:`<button type="button" class="chip" data-k="${k}" aria-pressed="${k==cur}">${a}</button>`).join('');
+ box.onclick=e=>{const t=e.target.closest('button');if(!t)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==t));cb(t.dataset.k)};cb(cur)};
+
+/* surfaces */
+const SD={search:['Google Search','A text ad on search results when people search for your app, its category or a need it solves (e.g. “mini truck booking”). Google generates the matching search terms; you don’t add keywords.','Headlines, descriptions, app icon, rating','High intent: often the best users'],
+play:['Google Play','Ads in Play Store search results, on the Play home page (“Suggested for you”) and in “You might also like” on related apps.','Store listing, icon, rating, headlines','Closest to the install button'],
+yt:['YouTube','Video app-install ads in YouTube on Android and smart TVs, linking to the store listing.','Your videos (landscape, portrait, square); Google may make one from your images if you have none','Big reach; needs good video'],
+disc:['Discover','Image ads in the Discover feed on Android phones, matched to users’ interests.','Images, headlines, descriptions','Visual, browsing mood'],
+gdn:['Display Network & AdMob','Banners, interstitials, native and playable ads inside other apps (AdMob), on mobile sites and in Gmail.','Images, HTML5 playables, videos, text','Largest volume and lowest CPI; check user quality']};
+seg('surfSeg',Object.entries(SD).map(([k,v])=>[k,v[0],v[3]]),'search',k=>{const v=SD[k];$('surfOut').innerHTML=`<h4>${v[0]}</h4><p>${v[1]}</p><div class="kv" style="margin-top:12px"><div><div class="l">Assets used</div><b>${v[2]}</b></div><div><div class="l">What to expect</div><b>${v[3]}</b></div></div>`});
+
+/* versions */
+const BR=[['new','Grow new users in a city launch','aci'],['lapsed','Bring back users who haven’t booked in 60 days','ace'],['soon','Build demand before the Android app goes live','acpre'],['value','Find users who will place high-value orders','aci'],['promo','Push existing users to try a new feature screen','ace']];
+seg('briefChips',BR.map(b=>[b[0],b[1]]),'new',k=>{const b=BR.find(x=>x[0]==k);document.querySelectorAll('#subCards .card').forEach(c=>c.classList.toggle('on',c.dataset.k==b[2]));
+ const why={aci:'ACi: the people you want don’t have the app yet.',ace:'ACe: they already have the app; you need a list of them and a deep link to the right screen.',acpre:'ACpre: the app isn’t out yet. Android only.'};$('briefOut').textContent=why[b[2]]+(k=='value'?' Optimise for in-app action value with tROAS.':'')},'chip');
+
+/* bidding */
+const st={sub:'aci',focus:'act'};
+const FO={aci:[['inst','Install volume','Most installs'],['act','In-app actions','e.g. first order'],['val','In-app action value','Revenue from those actions']],ace:[['act','In-app actions','e.g. repeat order'],['val','In-app action value','Revenue']],acpre:[['pre','Pre-registrations','Android only']]};
+const NAME=(s,f,t)=>{if(s=='acpre')return['Target cost per pre-registration (tCPpre)','Gets the most pre-registrations at your target. The bid is set automatically once the first person pre-registers.','pre-registrations'];
+ if(f=='inst')return t?['Target cost per install (tCPI)','Gets as many installs as possible around your target cost per install.','installs']:['Maximise conversions (installs)','Spends the full budget for the most installs, with no target.','installs'];
+ if(f=='act')return t||s=='ace'?['Target cost per action (tCPA)','Looks for users likely to complete your chosen in-app action, around your target cost per action.','actions']:['Maximise conversions (in-app actions)','Spends the full budget for the most in-app actions, with no target.','actions'];
+ return t||s=='ace'?['Target ROAS (tROAS)','Looks for users likely to generate the most value per rupee spent. Needs conversion values on your events.','value']:['Maximise conversion value','Spends the full budget for the most total value, with no target.','value']};
+const renderB=()=>{const t=$('bTarget').checked,f=st.focus,n=NAME(st.sub,f,t),bud=+$('bBud').value||0,tg=+$('bTgt').value||0;
+ const needT=t||st.sub!='aci';$('bTarget').closest('label').hidden=st.sub!='aci';$('bTgtWrap').hidden=!needT;
+ $('bTgtLbl').textContent=n[2]=='value'?'Target ROAS (%)':'Target (₹)';$('bName').textContent=n[0];$('bWhat').textContent=n[1];
+ let kv='';if(needT&&n[2]!='value'&&tg>0){const per=bud/tg,mult=f=='inst'||st.sub=='acpre'?50:10;kv=`<div><div class="n">${Math.round(per).toLocaleString('en-IN')}</div><div class="l">${n[2]} a day at target</div></div><div><div class="n">${fmt(tg*mult)}</div><div class="l">Suggested min. budget (${mult}× target)</div></div><div><div class="n">${bud>=tg*mult?'OK':'Low'}</div><div class="l">Budget check</div></div>`}
+ else if(needT&&n[2]=='value')kv=`<div><div class="n">${fmt(bud*tg/100)}</div><div class="l">Conversion value a day at target</div></div><div><div class="n">${tg}%</div><div class="l">₹${(tg/100).toFixed(2)} back per ₹1</div></div>`;
+ else kv=`<div><div class="n">${fmt(bud)}</div><div class="l">Spent in full each day</div></div><div><div class="n">No cap</div><div class="l">on cost per ${n[2]=='value'?'conversion':n[2].replace(/s$/,'')}</div></div>`;
+ $('bKv').innerHTML=kv;
+ $('bTip').textContent=st.sub=='aci'&&f=='inst'?'Cheapest installs, but not always good users. For a booking app, most teams move to in-app actions once the event has steady volume.':n[2]=='value'?'Start tROAS near the ROAS you already achieve; Google suggests deriving it from your tCPA history.':'Pick one in-app action that happens often enough and soon after install, and change targets in small steps so the campaign doesn’t restart learning.'};
+const renderFocus=()=>{const f=FO[st.sub];if(!f.find(x=>x[0]==st.focus))st.focus=f[0][0];seg('bFocus',f,st.focus,k=>{st.focus=k;renderB()})};
+seg('bSub',[['aci','ACi'],['ace','ACe'],['acpre','ACpre']],'aci',k=>{st.sub=k;renderFocus()},'chip');
+['bTarget','bBud','bTgt'].forEach(i=>$(i).addEventListener('input',renderB));
+
+/* creative */
+const SL=[['hl','Headlines',5,3],['ds','Descriptions',5,2],['im','Images',20,6],['vd','Videos',20,1],['h5','HTML5',20,0]];
+const cnt=Object.fromEntries(SL.map(s=>[s[0],s[3]]));
+$('slots').innerHTML=SL.map(([k,n,m])=>`<div class="slot"><b>${n}</b><div class="pips" id="p_${k}"></div><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="Remove ${n}">−</button><button type="button" data-k="${k}" data-d="1" aria-label="Add ${n}">+</button></div></div>`).join('');
+$('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=SL.find(x=>x[0]==b.dataset.k);cnt[s[0]]=Math.max(0,Math.min(s[2],cnt[s[0]]+ +b.dataset.d));renderC()};
+const renderC=()=>{SL.forEach(([k,,m])=>$('p_'+k).innerHTML=Array.from({length:m},(_,i)=>`<i class="${i<cnt[k]?'on':''}"></i>`).join('')+`<span class="cnt" style="margin-left:6px">${cnt[k]}/${m}</span>`);
+ const t=Math.min(1,(cnt.hl/5+cnt.ds/5)/2),im=Math.min(1,cnt.im/6),vd=Math.min(1,cnt.vd/3),h5=Math.min(1,cnt.h5/2);
+ const C=[['Search',t,'text'],['Play',Math.max(t*.8,.4),'text + store'],['YouTube',vd,cnt.vd?'your videos':'auto-video only'],['Discover',(im+t)/2,'images + text'],['Display & AdMob',(im*.5+vd*.25+h5*.25),'images, video, HTML5']];
+ $('cov').innerHTML=C.map(([n,v,w])=>`<div><b>${n}</b>${w}<div class="m"><i style="width:${Math.round(v*100)}%"></i></div></div>`).join('')};
+const cc=(i,o,m)=>{const L=$(i).value.length;$(o).textContent=`${L} / ${m} characters`+(L>m?' · too long, will be rejected':'');$(o).className='cnt'+(L>m?' bad':'')};
+$('hl').oninput=()=>cc('hl','hlC',30);$('ds').oninput=()=>cc('ds','dsC',90);cc('hl','hlC',30);cc('ds','dsC',90);renderC();
+
+/* optimisations */
+const SY={pace:['Budget not spending','Target too tight for the volume available.','Raise the target (tCPA/tCPI) by about 10–20%, or move to the next-easier event. Check the bid strategy report: if actual cost sits well under target, the target is binding.'],
+cpi:['CPI or CPA rising week on week','Often creative fatigue or a bigger network mix toward expensive inventory.','Check asset report for Low and long-running assets; add fresh videos and images in a new ad group. Look at the network split before touching the target.'],
+qual:['Lots of installs, few orders','Optimising for a shallow event, or cheap Display/AdMob volume.','Switch the goal from installs to the first-order event (needs steady daily volume). Join MMP data by network and placement.'],
+learn:['Performance swung after an edit','Large changes restart learning.','Change target or budget in small steps, one at a time, and wait about a week (or ~100 conversions) before judging.'],
+lag:['Yesterday looks terrible','In-app events arrive late (conversion lag and backfill).','Judge on a window that has matured, e.g. 7 days old. Compare same-age cohorts, not today vs last week.'],
+deep:['ACe users land on the home screen','Deep links missing or broken.','Add deep links that open the promo or rebooking screen; test them on a device before launch.']};
+seg('symSeg',Object.entries(SY).map(([k,v])=>[k,v[0]]),'pace',k=>{const v=SY[k];$('symOut').innerHTML=`<h4>${v[0]}</h4><p class="fine" style="font-size:14.5px">Likely cause: ${v[1]}</p><p style="margin-top:10px"><b>Lever:</b> ${v[2]}</p>`});
+
+/* signals */
+let sgSub='aci';
+const renderSg=()=>{const on=$('sgOn').checked,ace=sgSub=='ace',s=$('sgSvg');
+ let g=`<rect x="10" y="20" width="500" height="180" rx="16" fill="var(--panel2)"/><text x="24" y="46" font-size="15" fill="var(--muted)">All eligible people</text>`;
+ const rnd=n=>{let a=[],x=7;for(let i=0;i<n;i++){x=x*16807%2147483647;a.push(x/2147483647)}return a};const r=rnd(140);
+ for(let i=0;i<70;i++){const cx=30+r[i*2]*460,cy=60+r[i*2+1]*130,inL=Math.hypot(cx-130,cy-130)<55;const show=ace?inL&&on:true;const hot=inL&&on;
+  g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${hot?6:4}" fill="${hot?'var(--or)':'var(--grey)'}" opacity="${show?1:.15}"/>`}
+ if(on)g+=`<circle cx="130" cy="130" r="58" fill="none" stroke="var(--or)" stroke-width="2" stroke-dasharray="5 5"/><text x="130" y="206" text-anchor="middle" font-size="14" fill="var(--ink)">The list</text>`;
+ s.innerHTML=g;
+ $('sgTxt').textContent=ace?(on?'ACe: only people on the list can see the ads. The list is the targeting.':'ACe without a list can’t serve. Add an app-user audience.'):(on?'ACi: everyone stays eligible. The list tells Google what your best users look like, so it starts by finding similar people.':'ACi without a signal: Google learns from conversions alone, which is slower for a new campaign.')};
+seg('sgSub',[['aci','ACi (installs)'],['ace','ACe (engagement)']],'aci',k=>{sgSub=k;renderSg()},'chip');$('sgOn').onchange=renderSg;
+
+/* network analysis */
+const NW=[['Google Search',180000,3000,900],['YouTube',90000,1500,270],['Display & AdMob',120000,4800,240],['Search partners',10000,200,40]];
+const NM=[['sp','Spend'],['in','Installs'],['cpi','CPI'],['cpo','Cost per first order'],['or','Install → order rate']];
+const nv=(r,m)=>m=='sp'?r[1]:m=='in'?r[2]:m=='cpi'?r[1]/r[2]:m=='cpo'?r[1]/r[3]:r[3]/r[2]*100;
+const nf=(v,m)=>m=='in'?Math.round(v).toLocaleString('en-IN'):m=='or'?v.toFixed(1)+'%':fmt(v);
+seg('nwMet',NM,'cpi',m=>{const vals=NW.map(r=>nv(r,m)),mx=Math.max(...vals),pick=m=='cpo'||m=='cpi'?vals.indexOf(Math.max(...vals)):vals.indexOf(mx);
+ $('nwBars').innerHTML=NW.map((r,i)=>`<div class="br ${i==2?'hi':''}"><span>${r[0]}</span><div class="tr"><i style="width:${vals[i]/mx*100}%"></i></div><span class="v">${nf(vals[i],m)}</span></div>`).join('');
+ $('nwTxt').textContent={sp:'Display takes 30% of spend.',in:'Display brings the most installs: 4,800, almost half the total.',cpi:'On CPI, Display looks best at ₹25 against ₹60 on Search. Stop here and you’d push more money to Display.',cpo:'On cost per first order, Display is the worst at ₹500, 2.5× Search. The cheap installs rarely book.',or:'Only 5% of Display installs place an order, against 30% on Search. This is the number to show the client.'}[m]},'chip');
+$('nwTbl').innerHTML=`<tr><th>Network</th><th class="num">Spend</th><th class="num">Installs</th><th class="num">First orders</th><th class="num">CPI</th><th class="num">Cost / order</th></tr>`+NW.map(r=>`<tr><td>${r[0]}</td><td class="num">${fmt(r[1])}</td><td class="num">${r[2].toLocaleString('en-IN')}</td><td class="num">${r[3]}</td><td class="num">${fmt(r[1]/r[2])}</td><td class="num">${fmt(r[1]/r[3])}</td></tr>`).join('');
+
+/* assets */
+const AS=[['Video','30s explainer: book in 3 taps','Best',920,'2.1%',640],['Video','15s driver testimonial (portrait)','Good',410,'1.6%',220],['Video','6s bumper, logo only','Low',380,'0.4%',30],['Image','Truck on city road, price tag','Good',300,'0.9%',110],['Image','Plain logo on orange','Low',260,'0.2%',12],['Headline','Book a mini truck in minutes','Best',540,'3.4%',300],['Headline','India’s logistics app','Low',350,'0.8%',40],['Description','Transparent prices, live tracking…','Good',480,'—',0],['HTML5','Playable: plan your shift','Learning',18,'—',4]];
+const AC={Best:'Keep it running and brief the designer on why it works (clear task, product on screen early). Make two variations.',Good:'Fine. Leave it; it gives the system variety.',Low:'Enough impressions to judge, and it trails its peers. Replace it with a new asset in the same slot; don’t leave the slot empty.',Learning:'Too little data. Don’t judge yet; check again after it has real volume.'};
+let asF='All';
+const renderAs=()=>{$('asGrid').innerHTML=AS.map((a,i)=>a[0]==asF||asF=='All'?`<button type="button" class="as" data-i="${i}" style="text-align:left"><span class="ty">${a[0]}</span><span class="tx">${a[1]}</span><span class="lab-l ${a[2]}">${a[2]}</span><span class="mm">${a[3]}k impr · CTR ${a[4]} · ${a[5]} installs</span></button>`:'').join('')};
+$('asGrid').onclick=e=>{const b=e.target.closest('.as');if(!b)return;const a=AS[+b.dataset.i];$('asTxt').innerHTML=`<b>${a[1]} · ${a[2]}.</b> ${AC[a[2]]}`};
+seg('asF',['All','Video','Image','Headline','Description','HTML5'].map(x=>[x,x]),'All',k=>{asF=k;renderAs()},'chip');
+
+/* placements */
+const PL=[['Google Owned & Operated','—',420,1400,280],['Casual puzzle game app','Mobile app',360,1900,38],['Free flashlight utility','Mobile app',210,900,9],['City news site','Website',150,300,42],['Cricket scores app','Mobile app',140,500,55],['Anonymous publishers','—',120,400,20]];
+const renderPl=()=>{const j=$('plJoin').checked;$('plTbl').innerHTML=`<tr><th>Placement</th><th>Type</th><th class="num">Impr. (k)</th>${j?'<th class="num">Installs</th><th class="num">First orders</th><th class="num">Order rate</th>':''}</tr>`+PL.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td class="num">${p[2]}</td>${j?`<td class="num">${p[3]}</td><td class="num">${p[4]}</td><td class="num">${(p[4]/p[3]*100).toFixed(0)}%</td>`:''}</tr>`).join('');
+ $('plTxt').textContent=j?'With MMP data the flashlight and puzzle apps stand out: lots of installs, almost no orders, typical of accidental taps. Check exclusion options and confirm with the MMP’s fraud and site-ID reports.':'Google shows impressions only. You can see where ads ran, but not which placements bring buyers. Tick the box above.'};
+$('plJoin').onchange=renderPl;renderPl();
+
+/* ad groups */
+const AG=[['Evergreen: speed',140000,4200,820],['Price-led: “from ₹X”',100000,3900,480],['Creator-led video',90000,1500,390],['Festive promo',70000,900,90]];
+const AGM=[['cpo','Cost per first order'],['sh','Share of spend'],['in','Installs']];
+seg('agSort',AGM,'cpo',m=>{const tot=AG.reduce((a,r)=>a+r[1],0),val=r=>m=='cpo'?r[1]/r[3]:m=='sh'?r[1]/tot*100:r[2];const rows=[...AG].sort((a,b)=>val(a)-val(b));const mx=Math.max(...AG.map(val));
+ $('agBars').innerHTML=rows.map(r=>`<div class="br ${r[0].startsWith('Festive')?'hi':''}"><span>${r[0]}</span><div class="tr"><i style="width:${val(r)/mx*100}%"></i></div><span class="v">${m=='sh'?val(r).toFixed(0)+'%':m=='in'?r[2].toLocaleString('en-IN'):fmt(val(r))}</span></div>`).join('');
+ $('agTxt').textContent={cpo:'Evergreen and Creator-led convert best (₹171 and ₹231 per order). Festive promo costs ₹778 per order: its offer ended, so the message no longer matches. Pause or refresh it.',sh:'Festive promo still takes 17% of spend after the festival. Ad groups share the budget, so a stale theme keeps eating money.',in:'Price-led looks strong on installs (3,900) but its cost per order is ₹208; good, not the best. Installs alone would rank it second-best.'}[m]},'chip');
+
+/* signal analysis line */
+const W1=[310,290,240,215,205,200],W0=[260,255,250,248,245,246];
+const lf=$('lineFig');
+const drawL=()=>{const W=lf.clientWidth,H=lf.clientHeight,m={l:48,r:130,t:16,b:30},x=i=>m.l+i*(W-m.l-m.r)/5,y=v=>m.t+(320-v)/(320-180)*(H-m.t-m.b),wk=+$('wk').value;
+ let s=`<line x1="${x(wk-1)}" x2="${x(wk-1)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)" stroke-width="2"/>`;
+ [200,250,300].forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${m.l-8}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="var(--muted)">₹${v}</text>`);
+ for(let i=0;i<6;i++)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--muted)">W${i+1}</text>`;
+ const pl=(a,c,w)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`+a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i==wk-1?6:3.5}" fill="${c}"/>`).join('');
+ s+=pl(W0,'var(--grey)',2.5)+pl(W1,'var(--or)',3.5);
+ s+=`<text x="${x(5)+10}" y="${y(W1[5])+5}" font-size="14" font-weight="600" fill="var(--or)">With signal</text><text x="${x(5)+10}" y="${y(W0[5])+5}" font-size="14" fill="var(--muted)">No signal</text>`;
+ lf.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cost per first order by week: with signal starts higher, falls below the no-signal ad group from week 3">${s}</svg>`;
+ $('wkO').textContent=wk;const a=W1[wk-1],b=W0[wk-1];
+ $('wkTxt').textContent=wk<3?`Week ${wk}: the signal ad group costs ₹${a} per order vs ₹${b}. Decide now and you’d kill a winner; it’s still integrating.`:`Week ${wk}: ₹${a} vs ₹${b}, ${Math.round((1-a/b)*100)}% cheaper with the signal. Now the comparison is fair. Roll the signal out to other ad groups and keep one control.`};
+const roL=new ResizeObserver(drawL);roL.observe(lf);$('wk').oninput=drawL;
+
+/* RCA */
+const RC=[['1. Is the data complete?','Check conversion lag first. First orders can arrive days after the click. The last 3 days were still filling in; on 7-day-old cohorts the rise is 32%, not 45%. Real, but smaller.','Rule out lag and backfill before anything else.'],
+['2. Did spend move between networks?','Network segment: Display & AdMob share of spend went from 20% to 34% in a week. CPI dropped there, which hid the problem in a blended view.','Never read App campaigns only at campaign level.'],
+['3. Which assets drove the shift?','Asset report: a new playable HTML5 and two square images entered and got volume mostly on Display. The playable is rated Good on installs, but MMP shows almost no orders from it.','Asset labels judge against the campaign goal’s signals; cross-check with orders.'],
+['4. Where did those ads run?','Placement report: casual game apps grew sharply in impressions. MMP site-ID data shows their install-to-order rate at 2%, against 30% on Search.','Placements give impressions only; the MMP gives quality.'],
+['5. What do we change?','Remove the playable from the order-optimised campaign (test it in a separate install-volume campaign), add a fresh product video, review account-level exclusions for the worst apps, and keep the tCPA unchanged so learning isn’t reset.','One change set, then wait a week.'],
+['6. How do we report it?','City-wise, to the client: “Cost per order rose 32% because spend shifted to Display through a new playable that brought installs but not bookings. Removed on [date]; expect recovery in 7–10 days.”','State the cause, the fix and when to expect results.']];
+let rc=0;const renderR=()=>{$('rSteps').innerHTML=RC.map((r,i)=>`<button type="button" data-i="${i}" aria-current="${i==rc}" class="${i<rc?'done':''}">${r[0]}</button>`).join('');
+ $('rOut').innerHTML=`<h4>${RC[rc][0].slice(3)}</h4><p>${RC[rc][1]}</p><p class="note" style="margin-top:12px"><b>Lesson:</b> ${RC[rc][2]}</p><div style="display:flex;gap:8px;margin-top:12px">${rc>0?'<button type="button" class="chip" id="rPrev">Back</button>':''}${rc<5?'<button type="button" class="chip" aria-pressed="true" id="rNext">Next check</button>':''}</div>`;
+ $('rPrev')&&($('rPrev').onclick=()=>{rc--;renderR()});$('rNext')&&($('rNext').onclick=()=>{rc++;renderR()})};
+$('rSteps').onclick=e=>{const b=e.target.closest('button');if(!b)return;rc=+b.dataset.i;renderR()};renderR();
+
+/* quiz */
+const Q=[['Which subtype brings back people who already have the app?',['ACi','ACe','ACpre'],1,'App campaigns for engagement (ACe) target existing users from an app-user list.'],
+['An ACi campaign optimises for first orders with a target. Which strategy is it?',['Target CPI','Target CPA','Maximise conversion value'],1,'In-app action with a target = tCPA.'],
+['How many headlines can an App campaign ad group have, and how long?',['15 of 30 characters','5 of 30 characters','5 of 90 characters'],1,'5 headlines of up to 30 characters; descriptions are 5 of up to 90.'],
+['What does an audience signal do in ACi?',['Restricts ads to people on the list','Hints at who to find, without restricting delivery','Excludes the list'],1,'It’s a starting point for learning. In ACe, by contrast, the list is the targeting.'],
+['Display has the lowest CPI. What should you check before giving it more budget?',['Its CTR','Cost per first order from the MMP','Its impression share'],1,'Cheap installs often don’t convert; judge on the business event.'],
+['What metric does the App campaigns placement report give you?',['Installs','Impressions only','Cost per install'],1,'Impressions only for now, so pair it with MMP publisher data.']];
+let qa=0,qr=0;$('qz').innerHTML=Q.map((q,i)=>`<div class="qq" data-i="${i}"><p class="qt">${i+1}. ${q[0]}</p><div class="o">${q[1].map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('');
+$('qz').onclick=e=>{const b=e.target.closest('button'),c=b&&b.closest('.qq');if(!c||c.dataset.done)return;c.dataset.done=1;const q=Q[+c.dataset.i],j=+b.dataset.j,ok=j==q[2];qa++;if(ok)qr++;
+ c.querySelectorAll('button').forEach(x=>{if(+x.dataset.j==q[2])x.classList.add('r');else if(x==b)x.classList.add('w');x.disabled=true});
+ const f=c.querySelector('.fb');f.hidden=false;f.innerHTML=`<b>${ok?'Right.':'Not quite.'}</b> ${q[3]}`;$('qs').textContent=qa<Q.length?`${qa} of ${Q.length} answered, ${qr} right`:`Done: ${qr} of ${Q.length} right`};
+}
+</script>

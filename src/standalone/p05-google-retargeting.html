@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Google Retargeting Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F2F5FA; --surface:#FBFCFE; --surface2:#E6ECF5; --ink:#10213F; --muted:#4F5D78; --line:#CBD5E4;
+  --sky:#2F63D6; --sky-soft:#DCE6FB; --signal:#F2B230; --signal-soft:#FCEFCC; --plum:#8A3FA0; --plum-soft:#F0E1F4;
+  --ok:#1F7A55; --serp-link:#1A3FB0; --serp-url:#1E6B3A; --onsignal:#10213F;
+  --shadow:0 1px 0 rgba(16,33,63,.06), 0 8px 24px -12px rgba(16,33,63,.18);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1524; --surface:#142038; --surface2:#1C2A47; --ink:#E6EDF8; --muted:#A6B3CB; --line:#2C3C5E;
+    --sky:#86A9FF; --sky-soft:#22345E; --signal:#F5C04A; --signal-soft:#3D3318; --plum:#D28BE6; --plum-soft:#3A2445;
+    --ok:#5FCB98; --serp-link:#9DB8FF; --serp-url:#7ACB98; --onsignal:#10213F;
+    --shadow:0 1px 0 rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1524; --surface:#142038; --surface2:#1C2A47; --ink:#E6EDF8; --muted:#A6B3CB; --line:#2C3C5E;
+  --sky:#86A9FF; --sky-soft:#22345E; --signal:#F5C04A; --signal-soft:#3D3318; --plum:#D28BE6; --plum-soft:#3A2445;
+  --ok:#5FCB98; --serp-link:#9DB8FF; --serp-url:#7ACB98; --onsignal:#10213F;
+  --shadow:0 1px 0 rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3,h4{font-family:'Bricolage Grotesque','Instrument Sans',Georgia,serif;margin:0;line-height:1.08;letter-spacing:-.01em}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
+img,svg{max-width:100%}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 20px;overflow-x:auto}
+.brand{font-family:'Bricolage Grotesque',Georgia,serif;font-weight:700;font-size:18px;margin-right:12px;white-space:nowrap}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;padding:7px 12px;border-radius:999px}
+.nav a:hover{background:var(--surface2);color:var(--ink)}
+.nav a b{color:var(--sky);margin-right:4px}
+.theme{margin-left:auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:64px 0 48px}
+.hero h1{font-size:clamp(44px,6.4vw,84px);font-weight:800;letter-spacing:-.03em}
+.hero .sub{font-size:21px;color:var(--muted);margin-top:20px;max-width:34ch}
+.hero .qs{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px}
+.hero .qs a{font-size:15px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:8px 14px;border-radius:10px}
+.hero .qs a:hover{border-color:var(--sky)}
+.loop{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:var(--shadow)}
+.loop svg{display:block;width:100%;height:auto}
+.loopcap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;font-size:13px;color:var(--muted);text-align:center}
+.loopcap b{display:block;color:var(--ink);font-size:14px}
+
+/* chapters */
+.chapter{padding:56px 0;border-top:1px solid var(--line)}
+.chead{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;margin-bottom:28px}
+.qnum{font-family:'Bricolage Grotesque',Georgia,serif;font-weight:800;font-size:64px;line-height:.9;color:var(--sky)}
+.chead h2{font-size:clamp(30px,3.6vw,44px);font-weight:700}
+.chead p{color:var(--muted);font-size:19px;margin-top:10px;max-width:64ch}
+.answer{background:var(--surface);border-left:6px solid var(--signal);border-radius:0 16px 16px 0;padding:18px 22px;font-size:19px;max-width:78ch;margin-bottom:28px}
+.answer b{font-weight:700}
+
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.labhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;background:var(--surface2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.labhead h3{font-size:20px;font-weight:700}
+.labhead .hint{font-size:14px;color:var(--muted)}
+.labbody{padding:22px;display:grid;gap:22px}
+.cols{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+
+.ctl{display:grid;gap:18px}
+.ctl label.t, .ctl .t{font-weight:700;font-size:15px;display:block;margin-bottom:8px}
+.seg{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 14px}
+.opt:hover{border-color:var(--sky)}
+.opt[aria-pressed="true"]{border-color:var(--sky);background:var(--sky-soft)}
+.opt .dot{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);margin-top:4px}
+.opt[aria-pressed="true"] .dot{border-color:var(--sky);background:var(--sky)}
+.opt small{display:block;color:var(--muted);font-size:13.5px;line-height:1.4}
+.opt span b{font-size:15.5px}
+.switch{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;background:var(--bg)}
+.switch input{width:20px;height:20px;accent-color:var(--sky)}
+
+/* SERP */
+.serp{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px}
+.sbar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:16px}
+.sbar svg{flex:none}
+.who{display:flex;gap:10px;align-items:center;margin:16px 0 6px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--ink)}
+.chip.sig{background:var(--signal);color:var(--onsignal)}
+.chip.sky{background:var(--sky);color:var(--surface)}
+.chip.plum{background:var(--plum);color:var(--surface)}
+.adslot{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:opacity .3s, transform .3s}
+.adslot.gone{opacity:.55;border-style:dashed;background:transparent}
+.adslot .spons{font-weight:700;font-size:13.5px}
+.adslot .url{color:var(--serp-url);font-size:14px}
+.adslot .hl{color:var(--serp-link);font-size:20px;line-height:1.3;margin:4px 0;font-weight:500}
+.adslot .ds{color:var(--muted);font-size:15px}
+.org{margin-top:12px;display:grid;gap:8px}
+.org div{height:12px;border-radius:6px;background:var(--surface2)}
+.org div:nth-child(2){width:80%}.org div:nth-child(3){width:64%}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meter{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.meter .lbl{font-size:13.5px;color:var(--muted);font-weight:600}
+.meter .val{font-family:'Bricolage Grotesque',Georgia,serif;font-size:30px;font-weight:700;margin-top:2px}
+.bar{height:10px;border-radius:5px;background:var(--surface2);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sky);border-radius:5px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.why{background:var(--signal-soft);border-radius:14px;padding:14px 16px;font-size:16px}
+.fine{font-size:13.5px;color:var(--muted)}
+
+/* decision */
+.dtree{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.qcard{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+.qcard.dim{opacity:.4}
+.qcard p{font-weight:600;font-size:18px;margin-bottom:12px}
+.yn{display:flex;gap:10px}
+.yn button{flex:1;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px;font-weight:700}
+.yn button[aria-pressed="true"]{background:var(--sky);border-color:var(--sky);color:var(--surface)}
+.reset{border:none;background:none;color:var(--sky);font-weight:700;padding:6px 0}
+.result{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;min-height:320px}
+.result h4{font-size:24px;margin-bottom:8px}
+.tree{margin-top:16px;display:grid;gap:10px;font-size:15px}
+.node{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.node.camp{border-color:var(--ink)}
+.node .k{font-size:12.5px;color:var(--muted);font-weight:700;display:block}
+.kids{display:grid;gap:8px;margin:8px 0 0 18px;padding-left:14px;border-left:2px solid var(--line)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 7px;margin:4px 4px 0 0}
+.tag.obs{background:var(--sky-soft);color:var(--ink)}
+.tag.tgt{background:var(--signal);color:var(--onsignal)}
+.tag.exc{background:var(--plum-soft);color:var(--ink);border:1px solid var(--plum)}
+.empty{color:var(--muted);display:grid;place-items:center;height:100%;min-height:280px;text-align:center}
+
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface2);font-weight:700;font-size:14.5px}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:600}
+
+/* display lab */
+.journey{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.step{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:14.5px;transition:border-color .3s, background .3s}
+.step b{display:block;font-size:15px}
+.step.on{border-color:var(--signal);background:var(--signal-soft)}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.prod{border:1.5px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);text-align:center;font-weight:600;font-size:14px}
+.prod svg{width:100%;height:70px;display:block}
+.prod[aria-pressed="true"]{border-color:var(--sky);background:var(--sky-soft)}
+.site{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.chrome{display:flex;align-items:center;gap:6px;padding:10px 14px;background:var(--surface2);font-size:13px;color:var(--muted)}
+.chrome i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.chrome span{margin-left:10px;background:var(--surface);border-radius:999px;padding:3px 12px}
+.page{display:grid;grid-template-columns:1fr 260px;gap:20px;padding:20px}
+.page h4{font-size:22px;margin-bottom:12px}
+.lines{display:grid;gap:9px}
+.lines div{height:11px;border-radius:6px;background:var(--surface2)}
+.lines div:nth-child(3n){width:70%}
+.banner{border-radius:14px;padding:16px;background:var(--ink);color:var(--bg);display:grid;gap:8px;align-content:start;position:relative;min-height:250px}
+.banner .adtag{font-size:11.5px;opacity:.75;font-weight:600}
+.banner h5{font-family:'Bricolage Grotesque',Georgia,serif;font-size:22px;margin:0;line-height:1.1}
+.banner .cta{justify-self:start;background:var(--signal);color:var(--onsignal);font-weight:700;border-radius:999px;padding:7px 14px;font-size:14px}
+.banner svg{width:100%;height:90px;background:rgba(255,255,255,.08);border-radius:10px}
+.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+
+/* timeline sim */
+.tl{position:relative;padding:8px 0 0}
+.days{display:grid;grid-template-columns:repeat(91,1fr);gap:1px;height:84px;align-items:end}
+.day{height:56px;background:var(--surface2);border:none;padding:0;border-radius:2px;position:relative}
+.day.on{background:var(--signal)}
+.day.visit{height:84px;background:var(--sky);border-radius:3px}
+.day.drop{background:var(--plum)}
+.day:hover{outline:2px solid var(--sky)}
+.axis{display:grid;grid-template-columns:repeat(91,1fr);font-size:12px;color:var(--muted);margin-top:6px}
+.axis span{grid-column:span 10}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rangebox{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rangebox input[type=range]{flex:1;min-width:200px;accent-color:var(--sky)}
+.big{font-family:'Bricolage Grotesque',Georgia,serif;font-size:40px;font-weight:800;line-height:1}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px}
+.presets button[aria-pressed="true"]{border-color:var(--sky);background:var(--sky-soft)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fact{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px}
+.fact .big{font-size:34px;color:var(--sky)}
+.fact p{font-size:14.5px;color:var(--muted);margin-top:6px}
+
+.bk{position:relative;height:170px;margin-top:6px}
+.bkbar{position:absolute;height:44px;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap;transition:left .3s,width .3s}
+.bkbar.h{top:0;background:var(--signal);color:var(--onsignal)}
+.bkbar.w{top:56px;background:var(--sky);color:var(--surface)}
+.bkbar.c{top:112px;background:var(--ink);color:var(--bg)}
+.rules{display:grid;gap:8px;font-size:15px}
+.rules div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+
+/* builder */
+.build{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+.checks{display:grid;gap:10px}
+.chk{display:grid;grid-template-columns:auto 1fr;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--sky)}
+.chk b{font-size:15.5px}
+.chk .risk{display:block;font-size:13.5px;color:var(--plum);margin-top:3px}
+.chk .good{display:block;font-size:13.5px;color:var(--ok);margin-top:3px}
+.chk .stepn{font-size:12.5px;font-weight:700;color:var(--sky);display:block}
+.score{position:sticky;top:90px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}
+.score svg{width:170px;height:170px}
+.score .verdict{font-weight:700;font-size:17px;margin-top:6px}
+.score p{font-size:14px;color:var(--muted);margin-top:6px}
+
+/* quiz */
+.quiz{display:grid;gap:16px}
+.qq{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.qq p.q{font-weight:700;font-size:17.5px;margin-bottom:12px}
+.qq .opts{display:grid;gap:8px}
+.qq button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;font-size:15.5px}
+.qq button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.qq button.wrong{border-color:var(--plum);background:var(--plum-soft)}
+.qq .fb{margin-top:10px;font-size:15px;display:none}
+.qq .fb.show{display:block}
+.qscore{font-weight:700;font-size:18px}
+
+.verify{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:20px 22px;font-size:15.5px}
+.verify ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:36px}
+  .cols,.dtree,.build{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr 1fr}
+  .page{grid-template-columns:1fr}
+  .score{position:static}
+  .qnum{font-size:44px}
+}
+@media (max-width:560px){
+  .journey,.products{grid-template-columns:1fr}
+  .readout{grid-template-columns:1fr}
+  .days{height:60px}.day{height:40px}.day.visit{height:60px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Chapters">
+  <div class="nav-in">
+    <span class="brand">Retargeting Lab</span>
+    <a href="#q1"><b>1</b>Search</a>
+    <a href="#q2"><b>2</b>Structure</a>
+    <a href="#q3"><b>3</b>Display</a>
+    <a href="#q4"><b>4</b>Lookback</a>
+    <a href="#q5"><b>5</b>Design</a>
+    <a href="#quiz">Quiz</a>
+    <button class="theme" id="themeBtn" type="button">Switch theme</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<header class="hero">
+  <div>
+    <h1>Retargeting on Google, learned by doing</h1>
+    <p class="sub">Five questions, each with a small lab you can play with. Change a setting, watch what the ad, the bid or the list does.</p>
+    <div class="qs">
+      <a href="#q1">What is search retargeting?</a>
+      <a href="#q2">Ad group or campaign?</a>
+      <a href="#q3">What is display retargeting?</a>
+      <a href="#q4">What is the lookback window?</a>
+      <a href="#q5">How to design one on Display</a>
+    </div>
+  </div>
+  <figure class="loop" style="margin:0">
+    <svg viewBox="0 0 460 300" role="img" aria-label="A visitor travels from the website, leaves, joins a list and comes back through an ad">
+      <path id="loopPath" d="M90 150 C 90 60, 370 60, 370 150 C 370 240, 90 240, 90 150 Z" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="6 8"/>
+      <g>
+        <rect x="40" y="118" width="100" height="64" rx="12" fill="var(--sky)"/>
+        <rect x="52" y="132" width="76" height="8" rx="4" fill="var(--surface)" opacity=".9"/>
+        <rect x="52" y="148" width="52" height="8" rx="4" fill="var(--surface)" opacity=".6"/>
+        <rect x="52" y="164" width="64" height="8" rx="4" fill="var(--surface)" opacity=".6"/>
+      </g>
+      <g>
+        <circle cx="230" cy="83" r="26" fill="var(--surface2)" stroke="var(--line)"/>
+        <path d="M220 83 h20 M230 73 v20" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" transform="rotate(45 230 83)"/>
+      </g>
+      <g>
+        <rect x="324" y="118" width="92" height="64" rx="12" fill="var(--signal)"/>
+        <circle cx="348" cy="140" r="7" fill="var(--onsignal)"/><circle cx="370" cy="140" r="7" fill="var(--onsignal)" opacity=".7"/><circle cx="392" cy="140" r="7" fill="var(--onsignal)" opacity=".45"/>
+        <rect x="338" y="158" width="64" height="8" rx="4" fill="var(--onsignal)" opacity=".5"/>
+      </g>
+      <g>
+        <rect x="186" y="196" width="88" height="56" rx="10" fill="var(--surface)" stroke="var(--sky)" stroke-width="2.5"/>
+        <rect x="198" y="208" width="34" height="7" rx="3.5" fill="var(--sky)"/>
+        <rect x="198" y="222" width="62" height="7" rx="3.5" fill="var(--muted)" opacity=".5"/>
+        <rect x="198" y="236" width="44" height="7" rx="3.5" fill="var(--muted)" opacity=".35"/>
+      </g>
+      <circle r="11" fill="var(--plum)" stroke="var(--surface)" stroke-width="3">
+        <animateMotion dur="7s" repeatCount="indefinite" rotate="0"><mpath href="#loopPath"/></animateMotion>
+      </circle>
+    </svg>
+    <figcaption class="loopcap">
+      <div><b>Visits</b>site or app</div><div><b>Leaves</b>not ready yet</div><div><b>Listed</b>tag adds them</div><div><b>Returns</b>via our ad</div>
+    </figcaption>
+  </figure>
+</header>
+
+<!-- Q1 -->
+<section class="chapter" id="q1">
+  <div class="chead"><div class="qnum">1</div><div><h2>What is search retargeting?</h2><p>Also called RLSA: Remarketing Lists for Search Ads.</p></div></div>
+  <p class="answer"><b>Short answer:</b> a normal Search campaign with an audience list attached. The keyword still decides whether we enter the auction; the list decides how much we bid, which ad we show, or whether we show at all.</p>
+
+  <div class="lab">
+    <div class="labhead"><h3>Lab: same search, different searcher</h3><span class="hint">Pick a searcher and a list setting. Bids are illustrative.</span></div>
+    <div class="labbody cols">
+      <div class="ctl">
+        <div>
+          <span class="t">Who is searching?</span>
+          <div class="seg" id="whoSeg">
+            <button class="opt" data-v="new" aria-pressed="true" type="button"><span class="dot"></span><span><b>New searcher</b><small>Never visited the site</small></span></button>
+            <button class="opt" data-v="visitor" aria-pressed="false" type="button"><span class="dot"></span><span><b>Pricing page visitor</b><small>Looked at prices 3 days ago, didn’t book</small></span></button>
+            <button class="opt" data-v="booked" aria-pressed="false" type="button"><span class="dot"></span><span><b>Recent customer</b><small>Booked a move last week</small></span></button>
+          </div>
+        </div>
+        <div>
+          <span class="t">How is the “Site visitors · 30 days” list applied?</span>
+          <div class="seg" id="setSeg">
+            <button class="opt" data-v="none" aria-pressed="false" type="button"><span class="dot"></span><span><b>Not attached</b><small>Plain Search campaign</small></span></button>
+            <button class="opt" data-v="obs" aria-pressed="true" type="button"><span class="dot"></span><span><b>Observation</b><small>Everyone eligible; list adds a signal</small></span></button>
+            <button class="opt" data-v="tgt" aria-pressed="false" type="button"><span class="dot"></span><span><b>Targeting</b><small>Only people on the list</small></span></button>
+          </div>
+        </div>
+        <label class="switch"><input type="checkbox" id="excl" checked><span><b>Exclude “Booked · 30 days”</b><br><small class="fine">Stop paying for people who just converted</small></span></label>
+      </div>
+
+      <div style="display:grid;gap:16px">
+        <div class="serp">
+          <div class="sbar"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>packers and movers pune</div>
+          <div class="who" id="whoChips"></div>
+          <div class="adslot" id="adslot"></div>
+          <div class="org" aria-hidden="true"><div></div><div></div><div></div></div>
+        </div>
+        <div class="readout">
+          <div class="meter"><div class="lbl">Our max CPC in this auction</div><div class="val" id="bidVal">₹40</div><div class="bar"><i id="bidBar" style="width:40%"></i></div></div>
+          <div class="meter"><div class="lbl">Who this ad group can reach</div><div class="val" id="reachVal">Everyone</div><div class="bar"><i id="reachBar" style="width:100%"></i></div></div>
+        </div>
+        <p class="why" id="why"></p>
+        <p class="fine">Base bid ₹40 and the +50% adjustment are made-up teaching numbers. Under Smart Bidding (tCPA, Maximise conversions), manual audience bid adjustments are, as far as I know, not applied: the bidder uses list membership as a signal itself.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Q2 -->
+<section class="chapter" id="q2">
+  <div class="chead"><div class="qnum">2</div><div><h2>Separate ad group or separate campaign for RLSA?</h2><p>It depends on what changes for the audience.</p></div></div>
+  <p class="answer"><b>Rule of thumb:</b> if only the <b>bid</b> changes, keep the list on the existing ad group (Observation). If <b>keywords, ads, landing pages, budget or bid strategy</b> change, split it out, and exclude the list from wherever it isn’t targeted so the two don’t compete for the same people.</p>
+
+  <div class="lab">
+    <div class="labhead"><h3>Lab: answer two questions, get the structure</h3><button class="reset" id="dReset" type="button">Start again</button></div>
+    <div class="labbody dtree">
+      <div>
+        <div class="qcard" id="dq1">
+          <p>Will keywords, ads or landing pages be different for this audience?</p>
+          <div class="yn"><button type="button" data-q="1" data-v="yes" aria-pressed="false">Yes</button><button type="button" data-q="1" data-v="no" aria-pressed="false">No</button></div>
+        </div>
+        <div class="qcard dim" id="dq2">
+          <p>Does it need its own budget or bid strategy (e.g. a different tCPA)?</p>
+          <div class="yn"><button type="button" data-q="2" data-v="yes" aria-pressed="false" disabled>Yes</button><button type="button" data-q="2" data-v="no" aria-pressed="false" disabled>No</button></div>
+        </div>
+        <p class="fine" style="margin-top:6px">Try it with a real case: “Bid harder for app users searching ‘truck booking’” vs “Run broad ‘house shifting’ only for P&amp;M site visitors with its own budget”.</p>
+      </div>
+      <div class="result" id="dResult"><div class="empty">Answer the first question to see the recommended account structure.</div></div>
+    </div>
+  </div>
+
+  <div class="tblwrap" style="margin-top:24px">
+    <table>
+      <tr><th style="width:18%"></th><th>Same ad group (Observation)</th><th>Separate campaign (Targeting)</th></tr>
+      <tr><td>Budget</td><td>Shared with new-user traffic</td><td>Own budget, so warm users are never starved</td></tr>
+      <tr><td>Ads &amp; pages</td><td>Same ads (RSA IF functions may swap some text; verify support)</td><td>Fully tailored ads and landing pages</td></tr>
+      <tr><td>Keywords</td><td>Same keyword set</td><td>Can safely add broader terms</td></tr>
+      <tr><td>Reporting</td><td>Segment by audience inside the ad group</td><td>Clean campaign-level numbers</td></tr>
+      <tr><td>Watch out</td><td>Under Smart Bidding, bid adjustments do little</td><td>Exclude the list from the main campaign, or both chase the same users</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- Q3 -->
+<section class="chapter" id="q3">
+  <div class="chead"><div class="qnum">3</div><div><h2>What is display retargeting?</h2><p>Reaching listed people while they browse, not while they search.</p></div></div>
+  <p class="answer"><b>Short answer:</b> image and responsive display ads shown to people on our lists as they browse websites and apps on the Google Display Network. <b>Standard</b> remarketing shows one message per list; <b>dynamic</b> remarketing shows the exact product or service they viewed, pulled from a feed.</p>
+
+  <div class="lab">
+    <div class="labhead"><h3>Lab: what shows up the next day</h3><span class="hint">Pick a product to view, then switch between standard and dynamic.</span></div>
+    <div class="labbody">
+      <div class="cols">
+        <div class="ctl">
+          <div>
+            <span class="t">1. On an online store, view a product</span>
+            <div class="products" id="prods">
+              <button class="prod" type="button" data-v="shoes" aria-pressed="false">
+                <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M14 46 C 22 30, 40 28, 52 34 L 70 44 C 84 50, 102 48, 108 54 L 108 60 L 14 60 Z" fill="var(--sky)"/><rect x="14" y="58" width="94" height="6" rx="3" fill="var(--ink)"/><path d="M44 38 l8 -6 M54 42 l8 -6" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg>Running shoes</button>
+              <button class="prod" type="button" data-v="phones" aria-pressed="false">
+                <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M34 46 V36 a26 26 0 0 1 52 0 V46" fill="none" stroke="var(--ink)" stroke-width="6"/><rect x="26" y="40" width="16" height="24" rx="6" fill="var(--signal)"/><rect x="78" y="40" width="16" height="24" rx="6" fill="var(--signal)"/></svg>Headphones</button>
+              <button class="prod" type="button" data-v="bag" aria-pressed="false">
+                <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M48 18 a12 10 0 0 1 24 0" fill="none" stroke="var(--ink)" stroke-width="4"/><rect x="36" y="18" width="48" height="48" rx="12" fill="var(--plum)"/><rect x="44" y="40" width="32" height="16" rx="4" fill="var(--surface)" opacity=".5"/></svg>Backpack</button>
+            </div>
+          </div>
+          <div>
+            <span class="t">2. Remarketing type</span>
+            <div class="seg" id="modeSeg">
+              <button class="opt" data-v="std" aria-pressed="false" type="button"><span class="dot"></span><span><b>Standard</b><small>One creative for the whole list</small></span></button>
+              <button class="opt" data-v="dyn" aria-pressed="true" type="button"><span class="dot"></span><span><b>Dynamic</b><small>Needs a product feed + tag with product IDs</small></span></button>
+            </div>
+          </div>
+          <label class="switch"><input type="checkbox" id="bought"><span><b>They bought it</b><br><small class="fine">Converters are excluded</small></span></label>
+        </div>
+        <div style="display:grid;gap:14px">
+          <div class="journey">
+            <div class="step" id="st1"><b>Views product</b>Tag fires on the product page</div>
+            <div class="step" id="st2"><b>Joins a list</b><span id="st2t">“Product viewers · 14 days”</span></div>
+            <div class="step" id="st3"><b>Next day</b>Reads the news; our banner shows</div>
+          </div>
+          <div class="site">
+            <div class="chrome"><i></i><i></i><i></i><span>citynews.example/pune</span></div>
+            <div class="page">
+              <div><h4>Weekend traffic advisory for the city</h4><div class="lines"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+              <div class="banner" id="banner"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tblwrap">
+        <table>
+          <tr><th style="width:18%"></th><th>Search retargeting (RLSA)</th><th>Display retargeting</th></tr>
+          <tr><td>Moment</td><td>Actively searching again</td><td>Reading, browsing, using apps</td></tr>
+          <tr><td>Intent</td><td>High: they typed the need</td><td>Passive: we interrupt</td></tr>
+          <tr><td>Job</td><td>Capture demand</td><td>Remind and nudge back</td></tr>
+          <tr><td>Reach</td><td>Limited by how often they search</td><td>Can reach a large share of the list</td></tr>
+          <tr><td>Typical cost</td><td>Higher CPC, higher conversion rate</td><td>Lower CPC/CPM, lower conversion rate (a usual pattern, not a guarantee)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Q4 -->
+<section class="chapter" id="q4">
+  <div class="chead"><div class="qnum">4</div><div><h2>What is the lookback window for an audience?</h2><p>In Google Ads it’s called membership duration.</p></div></div>
+  <p class="answer"><b>Short answer:</b> how long someone stays on a list after their <b>last</b> qualifying visit. Each return visit resets the clock. Default 30 days, maximum 540 days on Search and Display.</p>
+
+  <div class="facts">
+    <div class="fact"><div class="big">30 d</div><p>Default membership duration</p></div>
+    <div class="fact"><div class="big">540 d</div><p>Maximum; lists unused for 540 days are closed automatically</p></div>
+    <div class="fact"><div class="big">100</div><p>Active users in 30 days for a list to serve, on all networks since Google’s 2025 change</p></div>
+    <div class="fact"><div class="big">48–72 h</div><p>For a new list to fully populate. Build lists before launch</p></div>
+  </div>
+
+  <div class="lab" style="margin-top:24px">
+    <div class="labhead"><h3>Lab: the membership clock</h3><span class="hint">Click any day to add or remove a visit. Drag the window.</span></div>
+    <div class="labbody">
+      <div class="rangebox">
+        <div><div class="fine">Window</div><div class="big" id="durOut">30 days</div></div>
+        <input type="range" id="dur" min="1" max="90" value="30" aria-label="Membership duration in days">
+        <div class="presets" id="presets"><button type="button" data-d="7">7</button><button type="button" data-d="14">14</button><button type="button" data-d="30" aria-pressed="true">30</button><button type="button" data-d="60">60</button><button type="button" data-d="90">90</button></div>
+      </div>
+      <div class="tl">
+        <div class="days" id="days" role="group" aria-label="Days 0 to 90"></div>
+        <div class="axis"><span>Day 0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span></div>
+        <div class="legend"><span><i style="background:var(--sky)"></i>Visit</span><span><i style="background:var(--signal)"></i>On the list</span><span><i style="background:var(--plum)"></i>Removed</span><span><i style="background:var(--surface2)"></i>Not on the list</span></div>
+      </div>
+      <p class="why" id="tlOut"></p>
+    </div>
+  </div>
+
+  <div class="lab" style="margin-top:24px">
+    <div class="labhead"><h3>Lab: stack windows into recency buckets</h3><span class="hint">Each list has one window, so we build buckets with exclusions.</span></div>
+    <div class="labbody cols">
+      <div class="ctl">
+        <div><label class="t" for="hotR">Hot bucket ends at day <span id="hotO">7</span></label><input type="range" id="hotR" min="2" max="14" value="7" style="width:100%;accent-color:var(--sky)"></div>
+        <div><label class="t" for="warmR">Warm bucket ends at day <span id="warmO">14</span></label><input type="range" id="warmR" min="5" max="45" value="14" style="width:100%;accent-color:var(--sky)"></div>
+        <div><label class="t" for="coolR">Cool bucket ends at day <span id="coolO">30</span></label><input type="range" id="coolR" min="15" max="90" value="30" style="width:100%;accent-color:var(--sky)"></div>
+      </div>
+      <div>
+        <div class="bk" id="bk"><div class="bkbar h" id="bH"></div><div class="bkbar w" id="bW"></div><div class="bkbar c" id="bC"></div></div>
+        <div class="rules" id="bkRules"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tblwrap" style="margin-top:24px">
+    <table>
+      <tr><th>Business</th><th>How long people take to decide</th><th>Starting window (suggestion)</th></tr>
+      <tr><td>Food delivery / quick commerce</td><td>Minutes to a few days</td><td>3–7 days</td></tr>
+      <tr><td>Intra-city goods transport</td><td>Same day to a week</td><td>7–14 days</td></tr>
+      <tr><td>Packers &amp; movers</td><td>1–4 weeks before the move</td><td>30–45 days</td></tr>
+      <tr><td>Online courses / edtech</td><td>Weeks to months</td><td>60–90 days</td></tr>
+      <tr><td>Car purchase</td><td>Months</td><td>90–180 days</td></tr>
+      <tr><td>Yearly occasion (e.g. Valentine’s gifts)</td><td>Once a year</td><td>365+ days</td></tr>
+    </table>
+  </div>
+  <p class="fine" style="margin-top:10px">These windows are my suggested starting points, not benchmarks. Check your own time-to-conversion data (GA4, AppsFlyer cohorts). Google’s help uses similar examples: movie tickets a few days, cars a few months, Valentine’s a year plus a few days.</p>
+</section>
+
+<!-- Q5 -->
+<section class="chapter" id="q5">
+  <div class="chead"><div class="qnum">5</div><div><h2>How to design a retargeting campaign on Display</h2><p>Six steps, in order. Tick what your campaign already does.</p></div></div>
+
+  <div class="lab">
+    <div class="labhead"><h3>Lab: campaign health check</h3><span class="hint">Untick a step to see what goes wrong.</span></div>
+    <div class="labbody build">
+      <div class="checks" id="checks"></div>
+      <div class="score" aria-live="polite">
+        <svg viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="70" fill="none" stroke="var(--surface2)" stroke-width="16"/><circle id="ring" cx="85" cy="85" r="70" fill="none" stroke="var(--sky)" stroke-width="16" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="0" transform="rotate(-90 85 85)" style="transition:stroke-dashoffset .5s"/><text x="85" y="96" text-anchor="middle" font-size="34" font-weight="800" fill="currentColor" font-family="Bricolage Grotesque, Georgia, serif" id="ringTxt">8/8</text></svg>
+        <div class="verdict" id="verdict"></div>
+        <p id="verdictP"></p>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-size:26px;margin:36px 0 14px">Worked example: packers &amp; movers, Pune (illustrative)</h3>
+  <div class="tblwrap">
+    <table>
+      <tr><th>Ad group</th><th>Audience &amp; window</th><th>Exclude</th><th>Message</th><th>Priority</th></tr>
+      <tr><td>Quote started</td><td>Started a quote · 0–7 days</td><td>Booked</td><td>“Your quote is saved: lock your date”</td><td>Highest</td></tr>
+      <tr><td>Pricing viewers</td><td>Pricing page · 0–14 days</td><td>Quote started, Booked</td><td>“Clear prices for your move”</td><td>High</td></tr>
+      <tr><td>All visitors</td><td>Any page · 15–30 days</td><td>14-day visitors, Booked</td><td>Reasons to choose us</td><td>Medium</td></tr>
+      <tr><td>Past customers</td><td>Booked · 180–540 days</td><td>Booked in last 180 days</td><td>“Moving again? Refer a friend”</td><td>Test</td></tr>
+    </table>
+  </div>
+  <p class="fine" style="margin-top:10px">Campaign level: Display campaign, conversion = booking, optimised targeting off, converters excluded. The exclusions keep each person in exactly one ad group.</p>
+</section>
+
+<!-- Quiz -->
+<section class="chapter" id="quiz">
+  <div class="chead"><div class="qnum">?</div><div><h2>Check yourself</h2><p class="qscore" id="qscore">0 of 5 answered</p></div></div>
+  <div class="quiz" id="quizBox"></div>
+</section>
+
+<section class="chapter">
+  <div class="verify">
+    <b>Before presenting to clients, double-check these in current Google Ads help.</b> Google changes these settings and names often.
+    <ul>
+      <li>List minimums: 100 active users in the last 30 days across Search, Display and YouTube (per Google help and Search Engine Land / Search Engine Roundtable, Dec 2025). Some older help pages still say 1,000.</li>
+      <li>Membership duration: default 30 days, maximum 540 days (Google Ads Help, “How your data segments work”).</li>
+      <li>Not verified: that Smart Bidding ignores manual audience bid adjustments; RSA IF-function support for audiences; the current name and default of “optimised targeting” on Display; which frequency controls Display offers today.</li>
+      <li>All ad copy, bids and brand mock-ups on this page are illustrative.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<footer class="wrap">Aristok paid media training · Google retargeting</footer>
+
+<script>
+(function(){
+  /* theme */
+  var root=document.documentElement, tb=document.getElementById('themeBtn');
+  tb.addEventListener('click',function(){
+    var dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme')==='dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+  });
+
+  function pick(segId, cb){
+    var seg=document.getElementById(segId);
+    seg.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed', x===b?'true':'false');});
+      cb(b.dataset.v);
+    });
+  }
+
+  /* ---------- Q1 RLSA lab ---------- */
+  var s={who:'new',set:'obs',excl:true};
+  var whoLabel={new:'New searcher',visitor:'Pricing page visitor',booked:'Recent customer'};
+  function renderQ1(){
+    var onVisitors = s.who!=='new';           // visitor and booked are both on "Site visitors · 30 days"
+    var onBooked = s.who==='booked';
+    var chips='<span>Searcher:</span><span class="chip">'+whoLabel[s.who]+'</span>';
+    if(onVisitors) chips+='<span class="chip sig">On “Site visitors · 30 days”</span>';
+    if(onBooked) chips+='<span class="chip plum">On “Booked · 30 days”</span>';
+    document.getElementById('whoChips').innerHTML=chips;
+
+    var show=true, bid=40, warm=false, why='', reach=100, reachTxt='Everyone';
+    if(s.set==='tgt'){reach=18;reachTxt='List only';}
+    if(s.excl && onBooked){show=false;why='Excluded. They booked last week, so this campaign doesn’t pay to show them a “book now” ad. Send them a repeat or referral message elsewhere if you want.';}
+    else if(s.set==='none'){why='No list attached, so Google can’t tell a returning visitor from a stranger. Everyone gets the same bid and the same ad.';}
+    else if(s.set==='obs'){
+      if(onVisitors){bid=60;why='Observation: everyone is still eligible, but this person is on the visitor list, so we bid +50% (illustrative). The ad stays the same because they’re in the same ad group.';}
+      else{why='Observation: the new searcher still sees our ad at the normal bid. Reach is unchanged; the list only adds a signal and lets us report by audience.';}
+    } else {
+      if(onVisitors){bid=60;warm=true;why='Targeting: this ad group only enters the auction for people on the list, so we can afford a higher bid and a welcome-back message written just for them.';}
+      else{show=false;why='Targeting: the new searcher isn’t on the list, so this ad group doesn’t enter the auction at all. Your regular prospecting campaign would cover them, with the list excluded there.';}
+    }
+    if(s.excl && s.set==='tgt'){reachTxt='List minus bookers';}
+    var slot=document.getElementById('adslot');
+    if(!show){slot.className='adslot gone';slot.innerHTML='<div class="spons">No ad from us</div><div class="ds">Another advertiser may take this slot.</div>';bid=0;}
+    else if(warm){slot.className='adslot pop';slot.innerHTML='<div class="spons">Sponsored</div><div class="url">porter.in › packers-and-movers</div><div class="hl">Still Planning Your Pune Move? | Your Quote Is a Click Away</div><div class="ds">Pick up where you left off and lock your moving date today.</div>';}
+    else{slot.className='adslot pop';slot.innerHTML='<div class="spons">Sponsored</div><div class="url">porter.in › packers-and-movers</div><div class="hl">Packers &amp; Movers in Pune | Get an Instant Quote</div><div class="ds">Compare prices and book online in minutes. Pick your moving date.</div>';}
+    void slot.offsetWidth;
+    document.getElementById('bidVal').textContent= bid? '₹'+bid : 'Not bidding';
+    document.getElementById('bidBar').style.width=(bid/80*100)+'%';
+    document.getElementById('reachVal').textContent=reachTxt;
+    document.getElementById('reachBar').style.width=reach+'%';
+    document.getElementById('why').textContent=why;
+  }
+  pick('whoSeg',function(v){s.who=v;renderQ1();});
+  pick('setSeg',function(v){s.set=v;renderQ1();});
+  document.getElementById('excl').addEventListener('change',function(e){s.excl=e.target.checked;renderQ1();});
+  renderQ1();
+
+  /* ---------- Q2 decision ---------- */
+  var d={a:null,b:null};
+  var res={
+    A:{t:'Same ad group, list on Observation',p:'Only the bid changes, so keep everything together. Add the list to the existing ad groups as Observation and let the bid strategy (or a manual adjustment) do the work.',
+       tree:'<div class="node camp"><span class="k">Campaign</span>Search · P&amp;M · Pune (BAU)<div class="kids"><div class="node"><span class="k">Ad group</span>Packers and movers<br><span class="tag obs">Site visitors 30d · Observation</span></div><div class="node"><span class="k">Ad group</span>House shifting<br><span class="tag obs">Site visitors 30d · Observation</span></div></div></div>'},
+    B:{t:'Separate campaign on Targeting',p:'Different keywords or ads plus its own budget or tCPA. Build a new campaign targeting the list, and exclude the same list from the BAU campaign so they never compete.',
+       tree:'<div class="node camp"><span class="k">Campaign</span>Search · P&amp;M · RLSA<br><span class="tag tgt">Site visitors 30d · Targeting</span><div class="kids"><div class="node"><span class="k">Ad group</span>Broad: house shifting, moving to…<br>Welcome-back ads</div></div></div><div class="node camp"><span class="k">Campaign</span>Search · P&amp;M · Pune (BAU)<br><span class="tag exc">Exclude: Site visitors 30d</span></div>'},
+    C:{t:'Separate ad group on Targeting',p:'Different keywords or ads, but the same budget and bid strategy are fine. Add a new ad group in the same campaign that targets the list, and exclude the list from the sibling ad groups.',
+       tree:'<div class="node camp"><span class="k">Campaign</span>Search · P&amp;M · Pune<div class="kids"><div class="node"><span class="k">Ad group</span>Returning visitors<br><span class="tag tgt">Site visitors 30d · Targeting</span></div><div class="node"><span class="k">Ad group</span>Packers and movers<br><span class="tag exc">Exclude: Site visitors 30d</span></div></div></div>'}
+  };
+  var q1=document.getElementById('dq1'), q2=document.getElementById('dq2'), out=document.getElementById('dResult');
+  function renderD(){
+    q1.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed', b.dataset.v===d.a?'true':'false');});
+    q2.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed', b.dataset.v===d.b?'true':'false'); b.disabled = d.a!=='yes';});
+    q2.classList.toggle('dim', d.a!=='yes');
+    var k=null;
+    if(d.a==='no')k='A'; else if(d.a==='yes'&&d.b==='yes')k='B'; else if(d.a==='yes'&&d.b==='no')k='C';
+    if(!k){out.innerHTML='<div class="empty">'+(d.a==='yes'?'Now answer the second question.':'Answer the first question to see the recommended account structure.')+'</div>';return;}
+    var r=res[k];
+    out.innerHTML='<div class="pop"><h4>'+r.t+'</h4><p>'+r.p+'</p><div class="tree">'+r.tree+'</div></div>';
+  }
+  document.querySelector('#q2 .dtree').addEventListener('click',function(e){
+    var b=e.target.closest('.yn button'); if(!b||b.disabled) return;
+    if(b.dataset.q==='1'){d.a=b.dataset.v;d.b=null;} else {d.b=b.dataset.v;}
+    renderD();
+  });
+  document.getElementById('dReset').addEventListener('click',function(){d={a:null,b:null};renderD();});
+  renderD();
+
+  /* ---------- Q3 display ---------- */
+  var ds={prod:null,mode:'dyn',bought:false};
+  var P={
+    shoes:{n:'Trail runner shoes',pr:'₹3,499',svg:'<svg viewBox="0 0 120 70"><path d="M14 46 C 22 30, 40 28, 52 34 L 70 44 C 84 50, 102 48, 108 54 L 108 60 L 14 60 Z" fill="#9DB8FF"/><rect x="14" y="58" width="94" height="6" rx="3" fill="#F5C04A"/></svg>'},
+    phones:{n:'Wireless headphones',pr:'₹2,299',svg:'<svg viewBox="0 0 120 70"><path d="M34 46 V36 a26 26 0 0 1 52 0 V46" fill="none" stroke="#9DB8FF" stroke-width="6"/><rect x="26" y="40" width="16" height="24" rx="6" fill="#F5C04A"/><rect x="78" y="40" width="16" height="24" rx="6" fill="#F5C04A"/></svg>'},
+    bag:{n:'30L everyday backpack',pr:'₹1,899',svg:'<svg viewBox="0 0 120 70"><path d="M48 18 a12 10 0 0 1 24 0" fill="none" stroke="#9DB8FF" stroke-width="4"/><rect x="36" y="18" width="48" height="48" rx="12" fill="#D28BE6"/></svg>'}
+  };
+  function renderQ3(){
+    document.querySelectorAll('#prods .prod').forEach(function(b){b.setAttribute('aria-pressed', b.dataset.v===ds.prod?'true':'false');});
+    var on=!!ds.prod;
+    document.getElementById('st1').classList.toggle('on',on);
+    document.getElementById('st2').classList.toggle('on',on && !ds.bought);
+    document.getElementById('st3').classList.toggle('on',on && !ds.bought);
+    document.getElementById('st2t').textContent = ds.mode==='dyn' ? '“Product viewers · 14 days” + product ID' : '“Product viewers · 14 days”';
+    var bn=document.getElementById('banner');
+    var html;
+    if(!on) html='<span class="adtag">Ad space</span><h5>Pick a product on the left</h5><p style="opacity:.8;font-size:14px">The banner fills once someone is on a list.</p>';
+    else if(ds.bought) html='<span class="adtag">Ad space</span><h5>Another advertiser’s ad</h5><p style="opacity:.8;font-size:14px">They bought it, so they’re on the converters list we exclude. No wasted impression.</p>';
+    else if(ds.mode==='std') html='<span class="adtag">Ad · examplestore.in</span><svg viewBox="0 0 240 90" aria-hidden="true"><rect x="20" y="20" width="60" height="50" rx="10" fill="#9DB8FF"/><rect x="90" y="30" width="60" height="40" rx="10" fill="#F5C04A"/><rect x="160" y="15" width="60" height="55" rx="10" fill="#D28BE6"/></svg><h5>Season sale on sportswear and gear</h5><p style="opacity:.8;font-size:14px">Same creative for everyone on the list.</p><span class="cta">Shop the sale</span>';
+    else { var p=P[ds.prod]; html='<span class="adtag">Ad · examplestore.in</span>'+p.svg.replace('<svg','<svg aria-hidden="true"')+'<h5>Still thinking about the '+p.n.toLowerCase()+'?</h5><p style="font-weight:700">'+p.pr+'</p><span class="cta">Back to your item</span>'; }
+    bn.innerHTML=html; bn.classList.remove('pop'); void bn.offsetWidth; bn.classList.add('pop');
+  }
+  document.getElementById('prods').addEventListener('click',function(e){var b=e.target.closest('.prod'); if(!b)return; ds.prod=b.dataset.v; renderQ3();});
+  pick('modeSeg',function(v){ds.mode=v;renderQ3();});
+  document.getElementById('bought').addEventListener('change',function(e){ds.bought=e.target.checked;renderQ3();});
+  renderQ3();
+
+  /* ---------- Q4 timeline ---------- */
+  var visits=[0,20], dur=30, daysEl=document.getElementById('days');
+  for(var i=0;i<=90;i++){var b=document.createElement('button');b.type='button';b.className='day';b.dataset.d=i;b.setAttribute('aria-label','Day '+i);daysEl.appendChild(b);}
+  function renderTL(){
+    var vs=visits.slice().sort(function(a,b){return a-b;});
+    var cells=daysEl.children, onSet={};
+    vs.forEach(function(v){for(var k=v;k<v+dur&&k<=90;k++)onSet[k]=1;});
+    var last=vs.length?vs[vs.length-1]:null, drop=last!==null?last+dur:null;
+    for(var i=0;i<=90;i++){
+      var c=cells[i]; c.className='day';
+      if(vs.indexOf(i)>-1){c.className='day visit';c.setAttribute('aria-pressed','true');}
+      else { c.setAttribute('aria-pressed','false'); if(onSet[i]) c.className='day on'; else if(drop!==null && i===drop) c.className='day drop'; }
+    }
+    document.getElementById('durOut').textContent=dur+(dur===1?' day':' days');
+    document.querySelectorAll('#presets button').forEach(function(b){b.setAttribute('aria-pressed', +b.dataset.d===dur?'true':'false');});
+    var t;
+    if(!vs.length) t='No visits, so nobody is on the list. Click a day to add a visit.';
+    else{
+      var gaps=[];for(var j=1;j<vs.length;j++){if(vs[j]-vs[j-1]>dur)gaps.push('day '+(vs[j-1]+dur)+' to day '+vs[j]);}
+      t='Last visit on day '+last+', so they stay on the list until day '+drop+(drop>90?' (beyond this chart)':'')+'. ';
+      if(vs.length>1) t+= gaps.length ? 'They fell off between '+gaps.join(' and ')+', then rejoined on their next visit.' : 'Every return visit reset the '+dur+'-day clock before it ran out.';
+      else t+='Add a second visit to see the clock reset.';
+    }
+    document.getElementById('tlOut').textContent=t;
+  }
+  daysEl.addEventListener('click',function(e){var b=e.target.closest('.day');if(!b)return;var dd=+b.dataset.d,ix=visits.indexOf(dd);if(ix>-1)visits.splice(ix,1);else visits.push(dd);renderTL();});
+  document.getElementById('dur').addEventListener('input',function(e){dur=+e.target.value;renderTL();});
+  document.getElementById('presets').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;dur=+b.dataset.d;document.getElementById('dur').value=dur;renderTL();});
+  renderTL();
+
+  /* buckets */
+  var hR=document.getElementById('hotR'),wR=document.getElementById('warmR'),cR=document.getElementById('coolR');
+  function renderBK(src){
+    var h=+hR.value,w=+wR.value,c=+cR.value;
+    if(w<=h){ if(src==='w'){h=w-1;hR.value=h;} else {w=h+1;wR.value=w;} }
+    if(c<=w){ if(src==='c'){w=c-1;wR.value=w; if(w<=h){h=w-1;hR.value=h;}} else {c=w+1;cR.value=c;} }
+    document.getElementById('hotO').textContent=h;document.getElementById('warmO').textContent=w;document.getElementById('coolO').textContent=c;
+    var sc=function(x){return (x/c*100)+'%';};
+    var bH=document.getElementById('bH'),bW=document.getElementById('bW'),bC=document.getElementById('bC');
+    bH.style.left='0';bH.style.width=sc(h);bH.textContent='Hot 0–'+h;
+    bW.style.left=sc(h);bW.style.width=sc(w-h);bW.textContent='Warm '+(h+1)+'–'+w;
+    bC.style.left=sc(w);bC.style.width=sc(c-w);bC.textContent='Cool '+(w+1)+'–'+c;
+    document.getElementById('bkRules').innerHTML=
+      '<div><b>Hot ad group:</b> target the '+h+'-day list. Strongest bid, most direct message (“Your quote is saved”).</div>'+
+      '<div><b>Warm ad group:</b> target the '+w+'-day list, exclude the '+h+'-day list.</div>'+
+      '<div><b>Cool ad group:</b> target the '+c+'-day list, exclude the '+w+'-day list.</div>';
+  }
+  hR.addEventListener('input',function(){renderBK('h');});wR.addEventListener('input',function(){renderBK('w');});cR.addEventListener('input',function(){renderBK('c');});
+  renderBK();
+
+  /* ---------- Q5 builder ---------- */
+  var steps=[
+    ['1 · Collect data','Google tag or GA4 with Consent Mode on site, app events via Firebase or the MMP, customer lists.','Lists stay empty or tiny and the campaign can’t serve.','Lists are filling and above 100 active users.'],
+    ['2 · Segment by intent','Quote started › pricing viewed › any visit, in separate ad groups.','Everyone gets the same bid, though a quote-starter is far closer to booking.','Bids and messages follow intent.'],
+    ['2 · Segment by recency','Buckets such as 0–7, 8–14, 15–30 days, built with exclusions.','Day-2 and day-29 visitors are treated the same.','Fresh visitors get the strongest push.'],
+    ['3 · Optimised targeting off','Keep the campaign on your lists only.','The “retargeting” campaign quietly reaches new people and becomes prospecting.','Spend stays on people who know us.'],
+    ['3 · Real conversion goal','Bid to bookings or a qualified lead, not clicks.','The bidder chases cheap clicks from accidental taps.','The bidder optimises toward bookings.'],
+    ['4 · Creative per stage','Responsive display ads with real images; dynamic ads if there’s a feed.','One generic banner for everyone; fatigue sets in fast.','Each bucket hears a message that fits where they are.'],
+    ['5 · Exclude converters','Booked or purchased users excluded for a sensible period.','We pay to show “book now” to people who just booked.','No impressions wasted on people who already converted.'],
+    ['6 · Measure incrementally','Report click and view-through conversions separately; run a holdout or lift test.','View-through conversions make results look better than they are.','We know what retargeting actually adds.']
+  ];
+  var chk=document.getElementById('checks');
+  steps.forEach(function(st,i){
+    var l=document.createElement('label');l.className='chk';
+    l.innerHTML='<input type="checkbox" checked data-i="'+i+'"><span><b>'+st[0]+'</b><br><span style="font-size:14.5px;color:var(--muted)">'+st[1]+'</span><span class="good" id="m'+i+'">'+st[3]+'</span></span>';
+    chk.appendChild(l);
+  });
+  function renderB(){
+    var boxes=chk.querySelectorAll('input'),n=0;
+    boxes.forEach(function(b){var i=+b.dataset.i,m=document.getElementById('m'+i);
+      if(b.checked){n++;m.className='good';m.textContent='✓ '+steps[i][3];} else {m.className='risk';m.textContent='Risk: '+steps[i][2];}});
+    var tot=boxes.length;
+    document.getElementById('ring').style.strokeDashoffset=440*(1-n/tot);
+    document.getElementById('ring').style.stroke = n===tot?'var(--sky)':(n>=5?'var(--signal)':'var(--plum)');
+    document.getElementById('ringTxt').textContent=n+'/'+tot;
+    var v,p;
+    if(n===tot){v='Ready to launch';p='Every step is covered. Review results by bucket after two to three weeks.';}
+    else if(n>=5){v='Launch with fixes';p='The basics are there, but the unticked steps will waste budget or flatter the results.';}
+    else {v='Not ready';p='This is closer to a generic display campaign than retargeting. Fix the unticked steps first.';}
+    document.getElementById('verdict').textContent=v;document.getElementById('verdictP').textContent=p;
+  }
+  chk.addEventListener('change',renderB);
+  renderB();
+
+  /* ---------- Quiz ---------- */
+  var Q=[
+    ['Only the bid changes for past visitors. Where does the list go?',['Same ad group, on Observation','A new campaign on Targeting','Excluded from the campaign'],0,'If nothing but the bid changes, layering the list on the existing ad group is simplest.'],
+    ['Window is 30 days. Someone visits on day 1 and again on day 20. When do they leave the list?',['Day 31','Day 50','Day 60'],1,'The clock restarts at the last visit: day 20 + 30 days = day 50, if they don’t come back.'],
+    ['A list is on Targeting in an RLSA campaign. A brand-new searcher types our keyword. What happens?',['They see the welcome-back ad','They see the normal ad at a lower bid','That campaign doesn’t enter the auction for them'],2,'Targeting restricts the campaign to people on the list. Prospecting campaigns should cover new searchers.'],
+    ['Our display “retargeting” campaign keeps reaching brand-new users. Most likely cause?',['Membership duration is too short','Optimised targeting is expanding beyond our lists','Dynamic remarketing is on'],1,'Optimised targeting can find new people similar to your lists. Turn it off for a pure retargeting campaign.'],
+    ['What does dynamic remarketing need that standard remarketing doesn’t?',['A product or service feed and product IDs in the tag','A Search campaign','At least 10,000 users on the list'],0,'Dynamic ads pull the exact item from a feed, matched by the IDs the tag records.']
+  ];
+  var qb=document.getElementById('quizBox'),answered=0,right=0;
+  Q.forEach(function(q,i){
+    var d=document.createElement('div');d.className='qq';
+    d.innerHTML='<p class="q">'+(i+1)+'. '+q[0]+'</p><div class="opts">'+q[1].map(function(o,j){return '<button type="button" data-j="'+j+'">'+o+'</button>';}).join('')+'</div><p class="fb" aria-live="polite"></p>';
+    d.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b||d.dataset.done) return;
+      d.dataset.done='1'; answered++;
+      var j=+b.dataset.j, ok=j===q[2]; if(ok) right++;
+      d.querySelectorAll('button').forEach(function(x){ if(+x.dataset.j===q[2]) x.classList.add('right'); else if(x===b) x.classList.add('wrong'); x.disabled=true; });
+      var fb=d.querySelector('.fb'); fb.classList.add('show'); fb.innerHTML='<b>'+(ok?'Right.':'Not quite.')+'</b> '+q[3];
+      document.getElementById('qscore').textContent= answered<Q.length ? answered+' of '+Q.length+' answered · '+right+' right' : 'Done: '+right+' of '+Q.length+' right';
+    });
+    qb.appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>

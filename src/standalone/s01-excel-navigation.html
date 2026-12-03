@@ -1,0 +1,434 @@
+<title>Excel Navigation and Formulas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday learning, hands-on; precise and calm
+   IDEA a real spreadsheet you drive with the keyboard, like sitting at the analyst's desk
+   PICTURE the live mini-sheet of campaign data, with formula bar, at the top of the page
+   COLOUR aluminium ground, black ink, orange pointer (course-wide system), green for checked tasks
+   TYPE Geist 600/700 + Geist
+   LAYOUT modest title, then sheet (left) with today's tasks (right); stacks under 1100px */
+:root{color-scheme:light dark;
+--bg:light-dark(#E9EAEC,#141517);--panel:light-dark(#F7F7F8,#1D1F22);--panel2:light-dark(#DFE1E4,#272A2E);
+--ink:light-dark(#141517,#ECEDEF);--muted:light-dark(#50555E,#A3A8B1);--line:light-dark(#C7CAD0,#363A40);
+--or:light-dark(#E04600,#FF6A26);--or-soft:light-dark(#FFE3D4,#3A2418);--grey:light-dark(#8A8F98,#7C818A);
+--good:light-dark(#1E6E4E,#5CC596);--good-soft:light-dark(#DDF1E7,#18302A);--cell:light-dark(#FFFFFF,#191B1E);--onor:#FFFFFF}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:9}
+h1,h2,h3,h4{margin:0;line-height:1.08;letter-spacing:-.02em;font-weight:700}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px;border-radius:6px}
+kbd{font:600 13px/1 Geist,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;background:var(--cell);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding-block:8px}
+nav b{font-weight:700;margin-right:10px;white-space:nowrap}
+nav a{white-space:nowrap;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:6px 10px;border-radius:999px}
+nav a:hover{background:var(--panel2);color:var(--ink)}
+header{padding-block:32px 8px}
+header h1{font-size:clamp(32px,4.2vw,48px);max-width:22ch}
+header p{color:var(--muted);font-size:17px;max-width:70ch;margin-top:12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--muted)}
+.meta a{color:var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;margin-top:20px;align-items:start}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fbar{display:grid;grid-template-columns:64px 34px minmax(0,1fr);border-bottom:1px solid var(--line);align-items:center;background:var(--panel)}
+.fbar .nm{font-weight:700;text-align:center;font-size:14px;padding:8px 0;border-right:1px solid var(--line)}
+.fbar .fx{text-align:center;font-style:italic;color:var(--muted);font-size:14px;border-right:1px solid var(--line)}
+.fbar input{border:0;background:transparent;padding:10px 12px;font-size:16px;width:100%}
+.fbar input:focus{outline:none;background:var(--cell)}
+.gridwrap{overflow-x:auto;outline:none}
+.gridwrap:focus-visible{outline:3px solid var(--or);outline-offset:-3px;border-radius:0}
+table.g{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;width:max-content;min-width:100%}
+.g th{background:var(--panel2);color:var(--muted);font-weight:600;font-size:12.5px;padding:4px 6px;border:1px solid var(--line);text-align:center}
+.g th.rh{width:36px}
+.g td{background:var(--cell);border:1px solid var(--line);padding:6px 8px;height:34px;min-width:80px;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;cursor:cell}
+.g td.t{text-align:left}
+.g td.c0{min-width:136px}
+.g td.hd{font-weight:600;background:var(--panel)}
+.g td.err{color:var(--or);font-weight:600}
+.g td.sel{outline:2.5px solid var(--or);outline-offset:-2px;position:relative}
+.g td.ok{background:var(--good-soft)}
+.g td.fm{color:var(--muted);text-align:left;font-size:13px}
+.sbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.toast{color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13.5px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tasks{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.tasks h3{font-size:18px}
+.task{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:14.5px;line-height:1.45}
+.task .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.task.done .ck{background:var(--good);border-color:var(--good);color:var(--onor)}
+.task.done b{color:var(--good)}
+.task .h{color:var(--muted);font-size:13px}
+.prog{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--good);transition:width .4s}
+section.ch{padding-block:44px;border-top:1px solid var(--line);margin-top:36px}
+section.ch+section.ch{margin-top:0}
+.ch h2{font-size:clamp(26px,3vw,36px);max-width:28ch}
+.ch .q{color:var(--or);font-weight:600;font-size:15px;margin-bottom:8px}
+.ans{margin:16px 0 20px;max-width:78ch;font-size:17px;background:var(--panel);border-left:5px solid var(--or);border-radius:0 14px 14px 0;padding:14px 18px}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:16px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:var(--panel2)}
+.lh h3{font-size:18px;letter-spacing:-.01em}
+.lh span{font-size:13.5px;color:var(--muted)}
+.lb{padding:18px;display:grid;gap:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table.r{width:100%;border-collapse:collapse;font-size:14.5px}
+.r th,.r td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.r th{background:var(--panel2);font-weight:600;font-size:13.5px}
+.r tr:last-child td{border-bottom:none}
+.r td.k{white-space:nowrap}
+.r .grp td{background:var(--panel2);font-weight:700;font-size:13px;color:var(--muted)}
+.drill{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:center}
+.pad{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;background:var(--bg);outline:none;min-height:180px;display:grid;place-content:center;gap:10px}
+.pad:focus{border-color:var(--or);border-style:solid}
+.pad .task2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.pad .st{font-size:14px;color:var(--muted)}
+.pad.hit{background:var(--good-soft);border-color:var(--good)}
+.pad.miss{background:var(--or-soft)}
+.score{display:grid;gap:8px;font-size:14px}
+.score .n{font-size:40px;font-weight:700;letter-spacing:-.02em}
+.anat{display:flex;flex-wrap:wrap;gap:4px;font-size:26px;font-weight:600;align-items:flex-end;padding:16px;background:var(--cell);border:1px solid var(--line);border-radius:14px}
+.anat button{border:0;background:none;padding:4px 6px;border-radius:8px;border-bottom:4px solid var(--line);font-size:26px;font-weight:600}
+.anat button[aria-pressed=true]{background:var(--or-soft);border-bottom-color:var(--or)}
+.note{background:var(--or-soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.fine{font-size:13px;color:var(--muted)}
+.f4{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.f4 code{font:700 22px/1 Geist,system-ui,sans-serif;background:var(--cell);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.fill{display:grid;gap:6px}
+.fr{display:grid;grid-template-columns:52px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14.5px;font-variant-numeric:tabular-nums}
+.fr .fc{background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:600}
+.fr .vv{text-align:right;font-weight:700}
+.fr .vv.e{color:var(--or)}
+.errs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.errs button{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 8px;font-weight:700;color:var(--or);min-height:52px}
+.errs button[aria-pressed=true]{border-color:var(--or);background:var(--or-soft)}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+.out h4{font-size:20px;margin-bottom:6px}
+.qz{display:grid;gap:12px}
+.qq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.qq .qt{font-weight:600;margin-bottom:10px}
+.qq .o{display:grid;gap:7px}
+.qq button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:15px}
+.qq button.r{border-color:var(--good);background:var(--good-soft)}
+.qq button.w{border-color:var(--or);background:var(--or-soft)}
+.qq .fb{margin-top:8px;font-size:14.5px}
+.verify{border:1px dashed var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);font-size:15px}
+.verify ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px}
+footer{padding-block:28px 48px;color:var(--muted);font-size:13.5px}
+@media(max-width:1100px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.two,.drill{grid-template-columns:minmax(0,1fr)}.errs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.r{font-size:13px}.r th,.r td{padding:7px 6px}.anat,.anat button{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<nav class="band"><div class="wrap">
+<b>Session 1</b>
+<a href="#sheet">Practice sheet</a><a href="#nav">Shortcuts</a><a href="#drill">Drill</a><a href="#anatomy">Formula basics</a><a href="#refs">$ references</a><a href="#errors">Errors</a><a href="#quiz">Quiz</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+<h1>Excel without the mouse, and your first formulas</h1>
+<p>Click the sheet below, then drive it with the keyboard. Every shortcut on this page works in it, and the tasks on the right tick themselves off as you go.</p>
+<div class="meta"><span>Month 1–3 plan, session 1</span>
+<span>Existing material: <a href="https://drive.google.com/file/d/1vNCUCVmyVaveu6XBzTqV0l0AX3NYR2oa/view?usp=drive_link">Drive file</a>, <a href="https://docs.google.com/document/d/1RVXYyus3PuKglereO_g2QCHzQSTRdOGuIp-iza_9coY/edit?usp=drive_link">Google Doc</a></span></div>
+
+<div class="top" id="sheet">
+<div class="sheet">
+<div class="fbar"><span class="nm" id="nm">A1</span><span class="fx">fx</span><input id="fb" type="text" autocomplete="off" spellcheck="false" aria-label="Formula bar"></div>
+<div class="gridwrap" id="gw" tabindex="0" aria-label="Practice spreadsheet. Use arrow keys to move, type to edit."><table class="g" id="g"></table></div>
+<div class="btns">
+<button type="button" class="chip" id="bFill">Fill down to row 6</button>
+<button type="button" class="chip" id="bShow" aria-pressed="false">Show formulas</button>
+<button type="button" class="chip" id="bUndo">Undo</button>
+<button type="button" class="chip" id="bReset">Reset sheet</button>
+</div>
+<div class="sbar"><span class="toast" id="toast">Click any cell, then try <kbd>Ctrl</kbd>+<kbd>↓</kbd></span><span id="sum"></span></div>
+</div>
+<aside class="tasks">
+<h3>Today’s tasks</h3>
+<div class="prog"><i id="prog" style="width:0"></i></div>
+<div id="tasks" style="display:grid;gap:10px"></div>
+<p class="fine">Mac: use <kbd>Cmd</kbd> wherever this page says <kbd>Ctrl</kbd>.</p>
+</aside>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section class="ch" id="nav">
+<p class="q">Navigation shortcuts</p>
+<h2>Twenty shortcuts that cover most of the day</h2>
+<p class="ans">Learn them in groups: <b>move</b>, <b>select</b>, <b>edit</b>, <b>format and data</b>. Moving with <kbd>Ctrl</kbd>+arrow and selecting with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+arrow alone save hours on a 10,000-row campaign export.</p>
+<div class="scroll"><table class="r" id="sc"></table></div>
+<p class="fine" style="margin-top:8px">These are Excel for Windows. In Google Sheets most match; press <kbd>Ctrl</kbd>+<kbd>/</kbd> there to see its own list. Rows marked “check” differ or I couldn’t confirm them for Sheets.</p>
+</section>
+
+<section class="ch" id="drill">
+<p class="q">Shortcut drill</p>
+<h2>Press the keys, not the menu</h2>
+<p class="ans">Click the box, read the task, press the shortcut. It checks the combination you pressed. Browser shortcuts like <kbd>Ctrl</kbd>+<kbd>T</kbd> are left out because the browser grabs them first.</p>
+<div class="lab"><div class="lh"><h3>Lab: shortcut drill</h3><span>12 tasks in random order</span></div>
+<div class="lb drill">
+<div class="pad" id="pad" tabindex="0" aria-live="polite"><span class="st">Click here to start</span><span class="task2" id="dTask">Ready?</span><span class="st" id="dFb"></span></div>
+<div class="score"><span class="fine">Score</span><span class="n" id="dScore">0 / 0</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="chip" id="dReveal">Show answer</button><button type="button" class="chip" id="dSkip">Skip</button><button type="button" class="chip" id="dRestart">Restart</button></div>
+<p class="fine">Mac: <kbd>Cmd</kbd> counts as <kbd>Ctrl</kbd>. Function keys may need <kbd>Fn</kbd>.</p></div>
+</div></div>
+</section>
+
+<section class="ch" id="anatomy">
+<p class="q">Starting with formulae</p>
+<h2>Every formula has the same five parts</h2>
+<p class="ans">A formula starts with <b>=</b>, then mixes <b>cell references</b>, <b>operators</b>, <b>functions</b> and <b>numbers</b>. Excel works out <b>brackets</b> first, then powers, then <kbd>*</kbd> and <kbd>/</kbd>, then <kbd>+</kbd> and <kbd>-</kbd>.</p>
+<div class="lab"><div class="lh"><h3>Lab: click each part</h3><span>A cost-per-conversion formula with a rounding step</span></div>
+<div class="lb two">
+<div class="anat" id="anat"></div>
+<div class="out" id="anatOut"></div>
+</div>
+<div class="lb" style="padding-top:0">
+<div class="two">
+<div class="out"><h4>Order of operations</h4><p>Total cost of two campaigns divided by total conversions:</p>
+<p style="margin-top:8px"><b>=D2+D3/E2+E3</b> gives <b id="oo1"></b>: it divides first, so it’s wrong.</p>
+<p style="margin-top:6px"><b>=(D2+D3)/(E2+E3)</b> gives <b id="oo2"></b>: the real blended CPA.</p></div>
+<div class="out"><h4>Five functions to start with</h4><p><b>SUM</b> adds a range. <b>AVERAGE</b> is the mean. <b>MIN</b> and <b>MAX</b> find extremes. <b>COUNT</b> counts numbers. <b>ROUND</b>(x,2) keeps two decimals. All of them work in the practice sheet; <b>IF</b> and <b>IFERROR</b> do too.</p></div>
+</div></div></div>
+</section>
+
+<section class="ch" id="refs">
+<p class="q">Relative and absolute references</p>
+<h2>The $ sign decides what moves when you fill down</h2>
+<p class="ans">Copy <b>=D2/D7</b> down one row and it becomes <b>=D3/D8</b>: both references move. To keep the total fixed, lock it with <b>$</b>: <b>=D2/$D$7</b>. While editing, press <kbd>F4</kbd> to cycle through the four forms.</p>
+<div class="lab"><div class="lh"><h3>Lab: share of spend, filled down</h3><span>Press F4 to change how D7 is locked</span></div>
+<div class="lb two">
+<div style="display:grid;gap:12px">
+<div class="f4"><code id="f4c"></code><button type="button" class="chip" id="f4b">Press F4</button></div>
+<p id="f4t"></p>
+</div>
+<div class="fill" id="fill"></div>
+</div></div>
+</section>
+
+<section class="ch" id="errors">
+<p class="q">Common errors</p>
+<h2>What each error is telling you</h2>
+<p class="ans">Errors are messages, not failures. Read the code, then fix the cause.</p>
+<div class="lab"><div class="lh"><h3>Lab: error decoder</h3><span>Click an error code</span></div>
+<div class="lb">
+<div class="errs" id="errs"></div>
+<div class="out" id="errOut"></div>
+</div></div>
+</section>
+
+<section class="ch" id="quiz">
+<h2>Check yourself</h2>
+<p class="fine" id="qs" style="margin:8px 0 14px">0 of 6 answered</p>
+<div class="qz" id="qz"></div>
+</section>
+
+<section class="ch">
+<div class="verify"><b>Before the session</b>
+<ul>
+<li>Shortcuts listed are standard Excel for Windows. Mac Excel mostly swaps <kbd>Ctrl</kbd> for <kbd>Cmd</kbd>, but some differ (for example, jumping to the first cell): check Microsoft’s Mac shortcut list.</li>
+<li>Google Sheets equivalents marked “check” were not confirmed; Sheets shows its own list with <kbd>Ctrl</kbd>+<kbd>/</kbd>.</li>
+<li>The practice sheet is a simplified simulator. It supports + − * / ^, comparisons, SUM, AVERAGE, MIN, MAX, COUNT, ROUND, IF and IFERROR; real Excel does much more.</li>
+<li>Campaign numbers in the sheet are made up for practice.</li>
+</ul></div>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap">Aristok training, Month 1–3, session 1. Next: session 2, Excel formulas (SUMIFS, XLOOKUP, pivots).</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLS='ABCDEFGHI'.split(''),NR=9;
+const SEED={A1:'Campaign',B1:'Impressions',C1:'Clicks',D1:'Cost (₹)',E1:'Conversions',F1:'CTR',G1:'CPC',H1:'CPA',I1:'Share of spend',
+A2:'Brand search',B2:'42000',C2:'3900',D2:'31200',E2:'410',
+A3:'Generic search',B3:'118000',C3:'4100',D3:'98400',E3:'290',
+A4:'Competitor',B4:'26000',C4:'650',D4:'22100',E4:'31',
+A5:'Performance Max',B5:'210000',C5:'3300',D5:'75900',E5:'260',
+A6:'Demand Gen',B6:'380000',C6:'2900',D6:'41800',E6:'64',A7:'Total'};
+let cells={...SEED},pct={F2:1,F3:1,F4:1,F5:1,F6:1,I2:1,I3:1,I4:1,I5:1,I6:1},sel=[1,0],undo=[],showF=false;
+const key=(r,c)=>COLS[c]+(r+1);
+
+/* ---------- formula engine ---------- */
+const E=e=>({err:e});
+function tok(s){const re=/\s*(\d+\.?\d*|"[^"]*"|\$?[A-Z]+\$?\d+|[A-Z]+|<=|>=|<>|[-+*/^(),:<>=&])/gy;const out=[];let m;re.lastIndex=0;
+ while(re.lastIndex<s.length){if(/^\s*$/.test(s.slice(re.lastIndex)))break;m=re.exec(s);if(!m)throw E('#NAME?');out.push(m[1])}return out}
+function parse(s){const t=tok(s.toUpperCase().replace(/"[^"]*"/g,x=>x));let i=0;const pk=()=>t[i],nx=()=>t[i++];
+ const ex=()=>cmp();
+ const cmp=()=>{let a=add();if(['=','<>','<','>','<=','>='].includes(pk())){const o=nx();a={op:o,a,b:add()}}return a};
+ const add=()=>{let a=mul();while(['+','-','&'].includes(pk())){const o=nx();a={op:o,a,b:mul()}}return a};
+ const mul=()=>{let a=pw();while(['*','/'].includes(pk())){const o=nx();a={op:o,a,b:pw()}}return a};
+ const pw=()=>{let a=un();while(pk()=='^'){nx();a={op:'^',a,b:un()}}return a};
+ const un=()=>{if(pk()=='-'){nx();return{op:'neg',a:un()}}if(pk()=='+'){nx();return un()}return pr()};
+ const pr=()=>{const x=nx();if(x===undefined)throw E('#VALUE!');
+  if(/^\d/.test(x))return{n:+x};if(x[0]=='"')return{s:x.slice(1,-1)};
+  if(x=='('){const v=ex();if(nx()!=')')throw E('#VALUE!');return v}
+  if(/^\$?[A-Z]+\$?\d+$/.test(x)){if(pk()==':'){nx();const y=nx();if(!/^\$?[A-Z]+\$?\d+$/.test(y||''))throw E('#REF!');return{rg:[x,y]}}return{rf:x}}
+  if(/^[A-Z]+$/.test(x)&&pk()=='('){nx();const args=[];if(pk()!=')'){args.push(ex());while(pk()==','){nx();args.push(ex())}}if(nx()!=')')throw E('#VALUE!');return{fn:x,args}}
+  throw E('#NAME?')};
+ const v=ex();if(i<t.length)throw E('#VALUE!');return v}
+const rc=x=>{const m=x.replace(/\$/g,'').match(/^([A-Z]+)(\d+)$/);const c=COLS.indexOf(m[1]),r=+m[2]-1;if(c<0||r<0||r>=NR||m[1].length>1)throw E('#REF!');return[r,c]};
+function cellVal(r,c,stack){const k=key(r,c),raw=(cells[k]??'').trim();if(raw==='')return null;
+ if(raw[0]=='='){if(stack.has(k))throw E('Circular');stack.add(k);try{const v=ev(parse(raw.slice(1)),stack);return v}finally{stack.delete(k)}}
+ return isNaN(+raw)?raw:+raw}
+const num=v=>{if(v===null)return 0;if(typeof v=='number')return v;if(typeof v=='boolean')return v?1:0;throw E('#VALUE!')};
+const flat=(n,st)=>{if(n.rg){const[a,b]=n.rg.map(rc);const o=[];for(let r=Math.min(a[0],b[0]);r<=Math.max(a[0],b[0]);r++)for(let c=Math.min(a[1],b[1]);c<=Math.max(a[1],b[1]);c++)o.push(cellVal(r,c,st));return o}return[ev(n,st)]};
+function ev(n,st){
+ if('n' in n)return n.n;if('s' in n)return n.s;
+ if(n.rf){const[r,c]=rc(n.rf);return cellVal(r,c,st)}
+ if(n.rg)throw E('#VALUE!');
+ if(n.op=='neg')return -num(ev(n.a,st));
+ if(n.op){const a=ev(n.a,st),b=ev(n.b,st);
+  if(n.op=='&')return String(a??'')+String(b??'');
+  if(['=','<>','<','>','<=','>='].includes(n.op)){const x=a??0,y=b??0;return{'=':x==y,'<>':x!=y,'<':x<y,'>':x>y,'<=':x<=y,'>=':x>=y}[n.op]}
+  const x=num(a),y=num(b);if(n.op=='/'&&y===0)throw E('#DIV/0!');return{'+':x+y,'-':x-y,'*':x*y,'/':x/y,'^':x**y}[n.op]}
+ const f=n.fn,A=n.args;
+ const nums=()=>A.flatMap(a=>flat(a,st)).filter(v=>typeof v=='number');
+ if(f=='SUM')return nums().reduce((s,v)=>s+v,0);
+ if(f=='AVERAGE'){const v=nums();if(!v.length)throw E('#DIV/0!');return v.reduce((s,x)=>s+x,0)/v.length}
+ if(f=='MIN'){const v=nums();return v.length?Math.min(...v):0}
+ if(f=='MAX'){const v=nums();return v.length?Math.max(...v):0}
+ if(f=='COUNT')return nums().length;
+ if(f=='ROUND'){const d=A[1]?num(ev(A[1],st)):0,p=10**d;return Math.round(num(ev(A[0],st))*p)/p}
+ if(f=='IF')return ev(A[0],st)?ev(A[1],st):(A[2]?ev(A[2],st):false);
+ if(f=='IFERROR'){try{return ev(A[0],st)}catch(e){if(e.err)return ev(A[1],st);throw e}}
+ throw E('#NAME?')}
+const value=(r,c)=>{try{return cellVal(r,c,new Set())}catch(e){return e.err?e:E('#VALUE!')}};
+const show=(v,k)=>{if(v===null)return'';if(v&&v.err)return v.err;if(typeof v=='boolean')return v?'TRUE':'FALSE';if(typeof v=='string')return v;
+ if(pct[k])return(v*100).toFixed(1)+'%';return Math.abs(v)<1&&v!==0?v.toFixed(4):v.toLocaleString('en-IN',{maximumFractionDigits:2})};
+
+/* ---------- tasks ---------- */
+const close=(k,x)=>{const v=value(...rc(k));return typeof v=='number'&&Math.abs(v-x)<1e-6};
+const R=[2,3,4,5,6],V=(c,r)=>+SEED[c+r];
+const TASKS=[
+['Jump with the keyboard','Click A2, press <kbd>Ctrl</kbd>+<kbd>↓</kbd> to reach the bottom of the list, then <kbd>Ctrl</kbd>+<kbd>→</kbd> to jump across the row.',()=>flags.jump],
+['CTR for brand search','In F2, type <b>=C2/B2</b> and press <kbd>Enter</kbd>. Clicks ÷ impressions.',()=>close('F2',V('C',2)/V('B',2))],
+['Fill CTR down','Select F2 and use “Fill down to row 6”, or go to F3 and press <kbd>Ctrl</kbd>+<kbd>D</kbd>, row by row.',()=>R.every(r=>close('F'+r,V('C',r)/V('B',r)))],
+['Total cost with AutoSum','Go to D7 and press <kbd>Alt</kbd>+<kbd>=</kbd>, or type <b>=SUM(D2:D6)</b>.',()=>close('D7',R.reduce((s,r)=>s+V('D',r),0))],
+['CPC and CPA','In G2 type <b>=D2/C2</b>, in H2 <b>=ROUND(D2/E2,0)</b>, then fill both down.',()=>R.every(r=>close('G'+r,V('D',r)/V('C',r))&&close('H'+r,Math.round(V('D',r)/V('E',r))))],
+['Share of spend with $','In I2 type <b>=D2/$D$7</b> (press <kbd>F4</kbd> after typing D7), then fill down. The five should add to 100%.',()=>{const t=R.reduce((s,r)=>s+V('D',r),0);return R.every(r=>close('I'+r,V('D',r)/t))}]];
+const flags={jump:false};
+const renderTasks=()=>{let n=0;$('tasks').innerHTML=TASKS.map((t,i)=>{let ok=false;try{ok=t[2]()}catch(e){}if(ok)n++;return`<div class="task ${ok?'done':''}"><span class="ck">${ok?'✓':i+1}</span><span><b>${t[0]}</b><br><span class="h">${t[1]}</span></span></div>`}).join('');$('prog').style.width=n/TASKS.length*100+'%';if(n==TASKS.length)toast('All six done. You can now build a basic campaign report.')};
+
+/* ---------- grid ---------- */
+const gw=$('gw'),fb=$('fb');
+const render=()=>{let h='<tr><th class="rh"></th>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr>';
+ for(let r=0;r<NR;r++){h+=`<tr><th class="rh">${r+1}</th>`;for(let c=0;c<COLS.length;c++){const k=key(r,c),raw=cells[k]??'',v=value(r,c);const s=sel[0]==r&&sel[1]==c;
+  const cls=[c==0?'c0':'',r==0?'hd':'',typeof v=='string'||r==0?'t':'',v&&v.err?'err':'',s?'sel':'',showF&&raw[0]=='='?'fm':''].join(' ');
+  h+=`<td class="${cls}" data-r="${r}" data-c="${c}">${(showF&&raw[0]=='='?raw:show(v,k)).replace(/</g,'&lt;')}</td>`}h+='</tr>'}
+ $('g').innerHTML=h;const k=key(...sel);$('nm').textContent=k;if(document.activeElement!==fb)fb.value=cells[k]??'';
+ const v=value(...sel);$('sum').textContent=typeof v=='number'?'Value: '+show(v,k):'';renderTasks()};
+const toast=t=>{$('toast').innerHTML=t};
+const setCell=(k,v)=>{undo.push([k,cells[k]]);if(v==='')delete cells[k];else cells[k]=v};
+const blank=(r,c)=>((cells[key(r,c)]??'')==='');
+const jump=(dr,dc)=>{let[r,c]=sel;const inb=(r,c)=>r>=0&&r<NR&&c>=0&&c<COLS.length;
+ if(!inb(r+dr,c+dc))return;
+ if(!blank(r,c)&&!blank(r+dr,c+dc)){while(inb(r+dr,c+dc)&&!blank(r+dr,c+dc)){r+=dr;c+=dc}}
+ else{r+=dr;c+=dc;while(inb(r+dr,c+dc)&&blank(r,c)){r+=dr;c+=dc}}
+ sel=[r,c]};
+gw.addEventListener('click',e=>{const td=e.target.closest('td');if(!td)return;sel=[+td.dataset.r,+td.dataset.c];render();gw.focus()});
+gw.addEventListener('dblclick',()=>{fb.focus();fb.setSelectionRange(fb.value.length,fb.value.length)});
+const fill=(fromR,toR,c)=>{const src=cells[key(fromR,c)]??'';for(let r=fromR+1;r<=toR;r++){const d=r-fromR;setCell(key(r,c),src[0]=='='?src.replace(/(\$?)([A-I])(\$?)(\d+)/g,(m,a,col,b,row)=>a+col+b+(b?row:+row+d)):src);if(pct[key(fromR,c)])pct[key(r,c)]=1}};
+gw.addEventListener('keydown',e=>{const ctrl=e.ctrlKey||e.metaKey,K=e.key;let msg='';const A={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+ if(A[K]){e.preventDefault();if(ctrl){jump(...A[K]);msg=`<kbd>Ctrl</kbd>+arrow: jumped to the edge of the data`;if(K=='ArrowDown')flags.j1=1;if(flags.j1&&K=='ArrowRight')flags.jump=true}else{sel=[Math.max(0,Math.min(NR-1,sel[0]+A[K][0])),Math.max(0,Math.min(COLS.length-1,sel[1]+A[K][1]))]}}
+ else if(ctrl&&K=='Home'){e.preventDefault();sel=[0,0];msg='<kbd>Ctrl</kbd>+<kbd>Home</kbd>: back to A1'}
+ else if(K=='F2'){e.preventDefault();fb.focus();fb.setSelectionRange(fb.value.length,fb.value.length);msg='<kbd>F2</kbd>: editing the cell'}
+ else if(K=='Enter'){e.preventDefault();sel[0]=Math.min(NR-1,sel[0]+(e.shiftKey?-1:1));if(sel[0]<0)sel[0]=0}
+ else if(K=='Tab'){e.preventDefault();sel[1]=Math.max(0,Math.min(COLS.length-1,sel[1]+(e.shiftKey?-1:1)))}
+ else if(K=='Delete'||K=='Backspace'){e.preventDefault();setCell(key(...sel),'');msg='Cleared the cell'}
+ else if(ctrl&&(K=='z'||K=='Z')){e.preventDefault();doUndo();return}
+ else if(ctrl&&(K=='d'||K=='D')){e.preventDefault();if(sel[0]>0){fill(sel[0]-1,sel[0],sel[1]);msg='<kbd>Ctrl</kbd>+<kbd>D</kbd>: filled down from the cell above'}}
+ else if(e.altKey&&e.code=='Equal'){e.preventDefault();let r=sel[0]-1;while(r>0&&typeof value(r,sel[1])=='number')r--;if(r<sel[0]-1){setCell(key(...sel),`=SUM(${COLS[sel[1]]}${r+2}:${COLS[sel[1]]}${sel[0]})`);msg='<kbd>Alt</kbd>+<kbd>=</kbd>: AutoSum added'}}
+ else if(ctrl&&e.code=='Backquote'){e.preventDefault();toggleF();msg='<kbd>Ctrl</kbd>+<kbd>`</kbd>: show formulas toggled'}
+ else if(ctrl&&e.shiftKey&&e.code=='Digit5'){e.preventDefault();const k=key(...sel);pct[k]=!pct[k];msg='<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>%</kbd>: percent format toggled'}
+ else if(ctrl&&e.code=='Semicolon'){e.preventDefault();setCell(key(...sel),new Date().toLocaleDateString('en-IN'));msg='<kbd>Ctrl</kbd>+<kbd>;</kbd>: today’s date'}
+ else if(K.length==1&&!ctrl&&!e.altKey){e.preventDefault();fb.value=K;fb.focus();return}
+ else return;
+ if(msg)toast(msg);render()});
+const commit=(move)=>{setCell(key(...sel),fb.value.trim());if(move)sel[0]=Math.min(NR-1,sel[0]+1);render();gw.focus()};
+fb.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();commit(true)}else if(e.key=='Escape'){e.preventDefault();fb.value=cells[key(...sel)]??'';gw.focus()}
+ else if(e.key=='Tab'){e.preventDefault();setCell(key(...sel),fb.value.trim());sel[1]=Math.min(COLS.length-1,sel[1]+1);render();gw.focus()}
+ else if(e.key=='F4'){e.preventDefault();const p=fb.selectionStart,s=fb.value;const re=/\$?[A-I]\$?\d+/g;let m,hit=null;while((m=re.exec(s))){if(m.index<=p&&p<=m.index+m[0].length)hit=m}
+  if(hit){const b=hit[0].replace(/\$/g,''),cl=b[0],rw=b.slice(1),cyc=[`$${cl}$${rw}`,`${cl}$${rw}`,`$${cl}${rw}`,b],i=cyc.indexOf(hit[0]),nx=cyc[(i+1)%4];fb.value=s.slice(0,hit.index)+nx+s.slice(hit.index+hit[0].length);const np=hit.index+nx.length;fb.setSelectionRange(np,np);toast(`<kbd>F4</kbd>: ${b} → ${nx}`)}}});
+fb.addEventListener('focus',()=>{});
+const doUndo=()=>{const u=undo.pop();if(!u){toast('Nothing to undo');return}if(u[1]===undefined)delete cells[u[0]];else cells[u[0]]=u[1];toast('<kbd>Ctrl</kbd>+<kbd>Z</kbd>: undone');render()};
+const toggleF=()=>{showF=!showF;$('bShow').setAttribute('aria-pressed',showF)};
+$('bFill').onclick=()=>{if(sel[0]>=1&&sel[0]<5){fill(sel[0],5,sel[1]);toast('Filled down to row 6');render()}else toast('Select a cell in rows 2 to 5 first')};
+$('bShow').onclick=()=>{toggleF();render()};$('bUndo').onclick=doUndo;
+$('bReset').onclick=()=>{cells={...SEED};undo=[];flags.jump=false;flags.j1=0;sel=[1,0];toast('Sheet reset');render()};
+render();
+
+/* ---------- shortcut table ---------- */
+const SC=[['Move',[['Ctrl+Arrow','Jump to the edge of the data','Yes'],['Ctrl+Home','Go to A1','Yes'],['Ctrl+End','Go to the last used cell','Yes'],['Ctrl+Page Down / Page Up','Next / previous sheet','Check'],['Ctrl+G or F5','Go to a cell or range','Check']]],
+['Select',[['Ctrl+Shift+Arrow','Select to the edge of the data','Yes'],['Shift+Space','Select the row','Yes'],['Ctrl+Space','Select the column','Yes'],['Ctrl+A','Select the data block, press again for the sheet','Yes']]],
+['Edit',[['F2','Edit the active cell','Yes'],['F4 (while editing)','Cycle $ locks on a reference','Yes'],['Ctrl+D / Ctrl+R','Fill down / fill right','Yes'],['Alt+Enter','New line inside a cell','Check'],['Ctrl+Z / Ctrl+Y','Undo / redo','Yes'],['Ctrl+;','Insert today’s date','Yes'],['Ctrl+Alt+V','Paste special (values, formats)','Different: Ctrl+Shift+V pastes values']]],
+['Format and data',[['Ctrl+1','Format cells dialog','Check'],['Ctrl+Shift+%','Percent format','Yes'],['Alt+=','AutoSum','Check'],['Ctrl+Shift+L','Turn filters on or off','Check'],['Ctrl+T','Turn the range into a table','No'],['Ctrl+`','Show formulas instead of results','Check'],['Ctrl+F / Ctrl+H','Find / find and replace','Yes'],['Ctrl+Shift++ / Ctrl+-','Insert / delete rows or columns','Check']]]];
+const kb=s=>s.split(' / ').map(p=>p.split(' or ').map(q=>q.split('+').map(x=>`<kbd>${x}</kbd>`).join('+')).join(' or ')).join(' / ');
+$('sc').innerHTML='<tr><th>Shortcut</th><th>What it does</th><th>Google Sheets</th></tr>'+SC.map(([g,rows])=>`<tr class="grp"><td colspan="3">${g}</td></tr>`+rows.map(r=>`<tr><td class="k">${r[0].includes('(')?kb(r[0].split(' (')[0])+' '+r[0].slice(r[0].indexOf('(')):kb(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')).join('');
+
+/* ---------- drill ---------- */
+const DR=[['Jump to the last row of the data','Ctrl+ArrowDown'],['Select from here to the end of the column','Ctrl+Shift+ArrowDown'],['Edit the active cell','F2'],['Lock a reference with $ (while editing)','F4'],['Insert an AutoSum','Alt+='],['Insert today’s date','Ctrl+;'],['Open Format Cells','Ctrl+1'],['Turn filters on or off','Ctrl+Shift+L'],['Show formulas instead of results','Ctrl+`'],['Select the whole row','Shift+Space'],['Select the whole column','Ctrl+Space'],['Format as a percentage','Ctrl+Shift+5']];
+let order=[],di=0,ds=0,dt=0;
+const shuffle=()=>{order=DR.map((_,i)=>i).sort(()=>Math.random()-.5);di=0;ds=0;dt=0;nextD()};
+const nextD=()=>{const p=$('pad');p.classList.remove('hit','miss');if(di>=order.length){$('dTask').textContent='Drill complete';$('dFb').textContent=`You got ${ds} of ${dt}. Restart to go again.`;return}$('dTask').textContent=DR[order[di]][0];$('dFb').textContent='Press the shortcut';$('dScore').textContent=`${ds} / ${dt}`};
+const combo=e=>{const m=[];if(e.ctrlKey||e.metaKey)m.push('Ctrl');if(e.altKey)m.push('Alt');if(e.shiftKey)m.push('Shift');
+ const c=e.code;let k=c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):{Backquote:'`',Semicolon:';',Equal:'=',Space:'Space'}[c]||e.key;return[...m,k].join('+')};
+$('pad').addEventListener('keydown',e=>{if(di>=order.length)return;if(['Control','Shift','Alt','Meta'].includes(e.key))return;if(e.key=='Tab')return;e.preventDefault();
+ const got=combo(e),want=DR[order[di]][1],p=$('pad');dt++;
+ if(got==want){ds++;p.classList.add('hit');$('dFb').innerHTML=`Right: ${kb(want.replace('ArrowDown','↓'))}`;di++;setTimeout(nextD,900)}
+ else{p.classList.add('miss');$('dFb').innerHTML=`You pressed ${kb(got.replace('ArrowDown','↓'))}. Try again.`}
+ $('dScore').textContent=`${ds} / ${dt}`});
+$('pad').addEventListener('focus',()=>{if(!order.length)shuffle()});
+$('dReveal').onclick=()=>{if(di<order.length){$('dFb').innerHTML='Answer: '+kb(DR[order[di]][1].replace('ArrowDown','↓'));$('pad').focus()}};
+$('dSkip').onclick=()=>{di++;nextD();$('pad').focus()};$('dRestart').onclick=()=>{shuffle();$('pad').focus()};
+
+/* ---------- anatomy ---------- */
+const AN=[['=','Equals sign','Every formula starts with it. Without it, Excel stores the text “ROUND(D2/E2,0)” as words.'],['ROUND','Function','A built-in calculation. ROUND(number, digits) rounds to the digits you choose.'],['(','Bracket','Holds the function’s inputs, and forces Excel to work something out first.'],['D2','Cell reference','Points at a cell. If D2 changes, the result updates on its own.'],['/','Operator','Divide. The others: + − * ^ and comparisons like > and =.'],['E2','Cell reference','Conversions for the same campaign.'],[',','Separator','Splits the function’s inputs. Some regional settings use ; instead.'],['0','Number','A constant typed into the formula: here, round to 0 decimal places.'],[')','Closing bracket','Every ( needs a matching ).']];
+$('anat').innerHTML=AN.map((a,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==3}">${a[0]}</button>`).join('');
+const showA=i=>{$('anat').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i==i));const a=AN[i];$('anatOut').innerHTML=`<h4>${a[1]}</h4><p>${a[2]}</p><p class="fine" style="margin-top:10px">Result in the practice sheet: =ROUND(D2/E2,0) gives ₹${Math.round(31200/410)} cost per conversion for brand search.</p>`};
+$('anat').onclick=e=>{const b=e.target.closest('button');if(b)showA(+b.dataset.i)};showA(3);
+$('oo1').textContent='₹'+Math.round(31200+98400/410+290).toLocaleString('en-IN');$('oo2').textContent='₹'+Math.round((31200+98400)/(410+290)).toLocaleString('en-IN');
+
+/* ---------- F4 fill ---------- */
+const F4=['D7','$D$7','D$7','$D7'],F4T={D7:'Relative. Both column and row move. Filled down, D7 becomes D8, D9… which are empty, so every row after the first divides by zero.','$D$7':'Fully locked. Neither column nor row moves. Every row divides by the total in D7. This is the usual fix.','D$7':'Row locked. Filling down keeps row 7, so it also works here. Filling right would move the column.','$D7':'Column locked, row free. Filling down still moves to D8, D9…, so it breaks again.'};
+let fi=0;const tot=[2,3,4,5,6].reduce((s,r)=>s+V('D',r),0);
+const renderF4=()=>{const f=F4[fi];$('f4c').textContent=`=D2/${f}`;$('f4t').textContent=F4T[f];
+ const rowLocked=f.includes('$7');$('fill').innerHTML=`<div class="fr fine"><span>Cell</span><span>Formula after fill</span><span style="text-align:right">Result</span></div>`+[2,3,4,5,6].map((r,i)=>{const ref=rowLocked||i==0?f:f.replace(/7$/,7+i);const ok=rowLocked||i==0;return`<div class="fr"><span>I${r}</span><span class="fc">=D${r}/${ref}</span><span class="vv ${ok?'':'e'}">${ok?(V('D',r)/tot*100).toFixed(1)+'%':'#DIV/0!'}</span></div>`}).join('')};
+$('f4b').onclick=()=>{fi=(fi+1)%4;renderF4()};renderF4();
+
+/* ---------- errors ---------- */
+const ER=[['#DIV/0!','Dividing by zero or by an empty cell.','CPA in a row with 0 conversions: =D4/E4 when E4 is blank.','Check the divisor; wrap with =IFERROR(D4/E4,"–") to show a dash instead.'],
+['#NAME?','Excel doesn’t recognise a word: a misspelt function or text without quotes.','=SUMM(D2:D6) or =IF(A2=Brand,1,0).','Fix the spelling; put text in quotes: "Brand".'],
+['#REF!','A reference points to a cell that no longer exists.','You deleted column C that =C2/B2 used.','Undo, or rewrite the formula to point at the right cells.'],
+['#VALUE!','The wrong type of data: maths on text.','=D2/A2 where A2 is “Brand search”, or a number stored as text with a space.','Check the cells are numbers; clean them with TRIM or VALUE (session 2).'],
+['#N/A','A lookup found no match.','XLOOKUP or VLOOKUP can’t find a campaign name, often because of an extra space.','Covered in session 2; clean names with TRIM and check exact spelling.']];
+$('errs').innerHTML=ER.map((e,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==0}">${e[0]}</button>`).join('');
+const showE=i=>{$('errs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i==i));const e=ER[i];$('errOut').innerHTML=`<h4>${e[0]}</h4><p><b>Means:</b> ${e[1]}</p><p style="margin-top:6px"><b>Example:</b> ${e[2]}</p><p style="margin-top:6px"><b>Fix:</b> ${e[3]}</p>`};
+$('errs').onclick=e=>{const b=e.target.closest('button');if(b)showE(+b.dataset.i)};showE(0);
+
+/* ---------- quiz ---------- */
+const Q=[['You’re in A2 of a 5,000-row export. Fastest way to the last row?',['Scroll with the mouse','Ctrl+↓','Page Down repeatedly'],1,'Ctrl+arrow jumps to the edge of the filled block.'],
+['=10+20/10 gives…',['3','12','30'],1,'Division first: 20/10 = 2, then 10 + 2 = 12.'],
+['You fill =D2/D7 down to row 3. What does row 3 contain?',['=D3/D7','=D3/D8','=D2/D7'],1,'Both references are relative, so both move down one row.'],
+['Which form keeps the reference fixed whatever direction you fill?',['D7','D$7','$D$7'],2,'Dollar signs on both the column and the row lock it completely.'],
+['A cell shows #NAME?. Most likely cause?',['Dividing by zero','A misspelt function','A deleted column'],1,'#NAME? means Excel didn’t recognise a word.'],
+['What does Ctrl+Shift+↓ do?',['Moves to the last row','Selects down to the last filled row','Inserts a row'],1,'Adding Shift turns a jump into a selection.']];
+let qa=0,qr=0;$('qz').innerHTML=Q.map((q,i)=>`<div class="qq" data-i="${i}"><p class="qt">${i+1}. ${q[0]}</p><div class="o">${q[1].map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('');
+$('qz').onclick=e=>{const b=e.target.closest('button'),c=b&&b.closest('.qq');if(!c||c.dataset.done)return;c.dataset.done=1;const q=Q[+c.dataset.i],j=+b.dataset.j,ok=j==q[2];qa++;if(ok)qr++;
+ c.querySelectorAll('button').forEach(x=>{if(+x.dataset.j==q[2])x.classList.add('r');else if(x==b)x.classList.add('w');x.disabled=true});
+ const f=c.querySelector('.fb');f.hidden=false;f.innerHTML=`<b>${ok?'Right.':'Not quite.'}</b> ${q[3]}`;$('qs').textContent=qa<Q.length?`${qa} of ${Q.length} answered, ${qr} right`:`Done: ${qr} of ${Q.length} right`};
+}
+</script>

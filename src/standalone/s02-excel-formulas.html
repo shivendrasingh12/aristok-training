@@ -1,0 +1,392 @@
+<title>Excel Formulas for Campaign Data</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday learning, hands-on
+   IDEA a formula workbench over one real-looking campaign export
+   PICTURE the playground: pick a function, the formula writes itself and the rows it used light up
+   COLOUR aluminium ground, black ink, orange pointer, green for matched rows (course-wide system)
+   TYPE Geist 600/700 + Geist
+   LAYOUT modest title; function chips across; controls+result left, data right; stacks under 1000px */
+:root{color-scheme:light dark;
+--bg:light-dark(#E9EAEC,#141517);--panel:light-dark(#F7F7F8,#1D1F22);--panel2:light-dark(#DFE1E4,#272A2E);
+--ink:light-dark(#141517,#ECEDEF);--muted:light-dark(#50555E,#A3A8B1);--line:light-dark(#C7CAD0,#363A40);
+--or:light-dark(#E04600,#FF6A26);--or-soft:light-dark(#FFE3D4,#3A2418);--grey:light-dark(#8A8F98,#7C818A);
+--good:light-dark(#1E6E4E,#5CC596);--good-soft:light-dark(#DDF1E7,#18302A);--cell:light-dark(#FFFFFF,#191B1E);--onor:#FFFFFF}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:9}
+h1,h2,h3,h4{margin:0;line-height:1.08;letter-spacing:-.02em;font-weight:700}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px;border-radius:6px}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding-block:8px}
+nav b{font-weight:700;margin-right:10px;white-space:nowrap}
+nav a{white-space:nowrap;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:6px 10px;border-radius:999px}
+nav a:hover{background:var(--panel2);color:var(--ink)}
+header{padding-block:32px 8px}
+header h1{font-size:clamp(32px,4.2vw,48px);max-width:24ch}
+header p{color:var(--muted);font-size:17px;max-width:72ch;margin-top:12px}
+.meta{margin-top:10px;font-size:14px;color:var(--muted)}
+.bench{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin-top:20px;overflow:hidden}
+.fns{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 16px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.fg{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.fg span{font-size:12.5px;color:var(--muted);font-weight:600;margin-right:2px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13.5px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;padding:18px}
+.ctl{display:grid;gap:12px;align-content:start}
+.ctl h3{font-size:24px}
+.ctl .desc{color:var(--muted);font-size:15px}
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:13.5px;font-weight:600}
+select,input[type=number],input[type=text]{border:1.5px solid var(--line);background:var(--cell);border-radius:10px;padding:8px 10px;font-size:16px;width:100%}
+.formula{font-weight:700;font-size:16px;background:var(--cell);border:1px solid var(--line);border-left:5px solid var(--or);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere}
+.result{display:grid;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.result .l{font-size:13px;color:var(--muted)}
+.result .v{font-size:28px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.result .v.e{color:var(--or)}
+.note{background:var(--or-soft);border-radius:12px;padding:11px 14px;font-size:14.5px}
+.fine{font-size:13px;color:var(--muted)}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.dtop b{font-size:14px}
+.tw{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:12px;background:var(--cell)}
+table{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--panel2);font-weight:600;font-size:12.5px;position:sticky;top:0;z-index:1}
+td.n,th.n{text-align:right}
+td.rn,th.rn{color:var(--muted);text-align:center;width:34px}
+tr.hit td{background:var(--good-soft)}
+tr.hit td.rn{color:var(--good);font-weight:700}
+td.sp{white-space:pre}
+td.err{color:var(--or);font-weight:700}
+.chars{display:flex;flex-wrap:wrap;gap:3px}
+.chars div{display:grid;justify-items:center;gap:2px}
+.chars b{display:grid;place-items:center;width:28px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--cell);font-size:16px}
+.chars b.on{background:var(--or);color:var(--onor);border-color:var(--or)}
+.chars b.sp{color:var(--muted)}
+.chars i{font-style:normal;font-size:11px;color:var(--muted)}
+.mini{border:1px solid var(--line);border-radius:12px;overflow:auto;background:var(--cell)}
+section.ch{padding-block:44px;border-top:1px solid var(--line);margin-top:36px}
+section.ch+section.ch{margin-top:0}
+.ch h2{font-size:clamp(26px,3vw,36px);max-width:30ch}
+.ch .q{color:var(--or);font-weight:600;font-size:15px;margin-bottom:8px}
+.ans{margin:16px 0 20px;max-width:80ch;font-size:17px;background:var(--panel);border-left:5px solid var(--or);border-radius:0 14px 14px 0;padding:14px 18px}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:16px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:var(--panel2)}
+.lh h3{font-size:18px;letter-spacing:-.01em}
+.lh span{font-size:13.5px;color:var(--muted)}
+.lb{padding:18px;display:grid;gap:16px}
+.two{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.slc{display:flex;flex-wrap:wrap;gap:6px}
+.tl{display:grid;gap:6px}
+.tlbar{position:relative;height:40px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.tlbar button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;font-size:13px;font-weight:600}
+.tlbar button.on{background:var(--or);color:var(--onor);border-color:var(--or)}
+.pbar{display:block;height:8px;border-radius:4px;background:var(--or);margin-top:4px}
+td.heat{text-align:right;font-weight:600}
+.imp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.sheetbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--cell)}
+.sheetbox .tt{padding:8px 12px;background:var(--panel2);font-size:13px;font-weight:600}
+.pop{border:1px solid var(--or);background:var(--or-soft);border-radius:10px;padding:10px 12px;margin:10px;font-size:14px;display:grid;gap:8px;justify-items:start}
+.btn{border:0;background:var(--or);color:var(--onor);border-radius:8px;padding:8px 14px;font-weight:700}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table.r{font-size:14.5px}
+.r th,.r td{white-space:normal;padding:9px 12px;vertical-align:top;position:static}
+.r td code{font:600 14px Geist,system-ui,sans-serif;overflow-wrap:anywhere}
+.r .grp td{background:var(--panel2);font-weight:700;font-size:13px;color:var(--muted)}
+.qz{display:grid;gap:12px}
+.qq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.qq .qt{font-weight:600;margin-bottom:10px}
+.qq .o{display:grid;gap:7px}
+.qq button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:15px}
+.qq button.r{border-color:var(--good);background:var(--good-soft)}
+.qq button.w{border-color:var(--or);background:var(--or-soft)}
+.qq .fb{margin-top:8px;font-size:14.5px}
+.verify{border:1px dashed var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);font-size:15px}
+.verify ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px}
+footer{padding-block:28px 48px;color:var(--muted);font-size:13.5px}
+@media(max-width:1000px){.bb,.two,.imp{grid-template-columns:minmax(0,1fr)}.tw{max-height:420px}}
+@media(max-width:600px){table{font-size:12.5px}th,td{padding:5px 6px}.r th,.r td{padding:7px 6px}.chars b{width:22px;height:30px;font-size:14px}}
+</style>
+
+<nav class="band"><div class="wrap">
+<b>Session 2</b>
+<a href="#bench">Function playground</a><a href="#pivot">Pivot, slicer, timeline</a><a href="#query">QUERY</a><a href="#import">IMPORTRANGE</a><a href="#cf">Conditional formatting</a><a href="#cheat">Cheat sheet</a><a href="#quiz">Quiz</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+<h1>The formulas behind every campaign report</h1>
+<p>One export, 25 rows of daily campaign data, and the twenty functions you’ll use on it every week. Pick a function, change its inputs, and watch which rows it uses. Turn on “Clean names with TRIM” to see why messy data breaks lookups.</p>
+<p class="meta">Month 1–3 plan, session 2. Follows session 1 (navigation and first formulas).</p>
+
+<div class="bench" id="bench">
+<div class="fns" id="fns"></div>
+<div class="bb">
+<div class="ctl">
+<h3 id="fName"></h3>
+<p class="desc" id="fDesc"></p>
+<div class="row3" id="fCtl"></div>
+<div class="formula" id="fFormula" aria-live="polite"></div>
+<div class="result"><span class="l">Result</span><span class="v" id="fRes"></span></div>
+<div id="fView"></div>
+<p class="note" id="fTip"></p>
+</div>
+<div>
+<div class="dtop"><b id="dTitle">Sheet “Daily”, rows 2–26</b><label class="chip" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="trim" style="width:18px;height:18px;accent-color:var(--or)">Clean names with TRIM</label></div>
+<div class="tw"><table id="data"></table></div>
+<p class="fine" style="margin-top:6px">Naming convention: channel_city_type_match. GS = Google Search, MT = Meta, PUN = Pune, MUM = Mumbai. Row 14’s name has stray spaces, as exports often do. Sample data.</p>
+</div>
+</div>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section class="ch" id="pivot">
+<p class="q">Pivot table, slicer, timeline</p>
+<h2>Summarise 25 rows into a table you can slice</h2>
+<p class="ans">A <b>pivot table</b> groups rows and totals the numbers. A <b>slicer</b> is a set of buttons that filters it (here: city and channel). A <b>timeline</b> is a date slicer you drag across days or months. In Excel, insert one with Insert › PivotTable; in Sheets, Insert › Pivot table.</p>
+<div class="lab"><div class="lh"><h3>Lab: build the pivot</h3><span>Change rows, values, slicers and the date range</span></div>
+<div class="lb two">
+<div style="display:grid;gap:14px">
+<label class="f">Rows<select id="pRows"><option value="camp">Campaign</option><option value="city">City</option><option value="chan">Channel</option><option value="date">Date</option></select></label>
+<div><span class="fine" style="font-weight:600;color:var(--ink)">Values</span><div class="slc" id="pVals"></div></div>
+<div><span class="fine" style="font-weight:600;color:var(--ink)">Slicer: City</span><div class="slc" id="pCity"></div></div>
+<div><span class="fine" style="font-weight:600;color:var(--ink)">Slicer: Channel</span><div class="slc" id="pChan"></div></div>
+<div class="tl"><span class="fine" style="font-weight:600;color:var(--ink)">Timeline (click a start day, then an end day)</span><div class="tlbar" id="pTl"></div></div>
+</div>
+<div style="display:grid;gap:10px"><div class="mini"><table id="pOut"></table></div><p class="note" id="pTxt"></p></div>
+</div></div>
+</section>
+
+<section class="ch" id="query">
+<p class="q">QUERY (Google Sheets)</p>
+<h2>A pivot written as one sentence</h2>
+<p class="ans"><b>QUERY</b> runs a SQL-like sentence over a range: <b>select</b> columns, <b>where</b> to filter, <b>group by</b> to total, <b>order by</b> to sort, <b>limit</b> to cut. It’s a Sheets function; Excel has no direct equivalent (Power Query is the nearest).</p>
+<div class="lab"><div class="lh"><h3>Lab: write a QUERY</h3><span>Columns A Date, B Campaign, C City, D Channel, E Spend, F Leads</span></div>
+<div class="lb two">
+<div style="display:grid;gap:12px">
+<label class="f">Group by<select id="qG"><option value="B">B Campaign</option><option value="C">C City</option><option value="D">D Channel</option><option value="A">A Date</option></select></label>
+<label class="f">Total<select id="qM"><option value="E">sum(E) Spend</option><option value="F">sum(F) Leads</option></select></label>
+<label class="f">Where<select id="qW"><option value="">No filter</option><option value="C = 'Pune'">C = 'Pune'</option><option value="C = 'Mumbai'">C = 'Mumbai'</option><option value="D = 'Meta'">D = 'Meta'</option><option value="E > 2000">E > 2000</option></select></label>
+<label class="f">Order<select id="qO"><option value="desc">Highest first</option><option value="asc">Lowest first</option></select></label>
+<label class="f">Limit<select id="qL"><option value="">All</option><option value="3">3</option><option value="1">1</option></select></label>
+</div>
+<div style="display:grid;gap:10px"><div class="formula" id="qF"></div><div class="mini"><table id="qOut"></table></div><p class="fine">The last argument, 1, says the range has one header row. Over an IMPORTRANGE, refer to columns as Col1, Col2… instead of A, B.</p></div>
+</div></div>
+</section>
+
+<section class="ch" id="import">
+<p class="q">IMPORTRANGE (Google Sheets)</p>
+<h2>Pull a range from another spreadsheet</h2>
+<p class="ans"><b>=IMPORTRANGE("spreadsheet URL","Daily!A1:F26")</b> copies a live range from another file. The first time, it shows <b>#REF!</b> until someone with access to both files clicks <b>Allow access</b>. After that it updates on its own. Wrap it in QUERY to filter or total what comes in.</p>
+<div class="lab"><div class="lh"><h3>Lab: connect two sheets</h3><span>Client tracker pulls from the daily export</span></div>
+<div class="lb imp">
+<div class="sheetbox"><div class="tt">Daily export (source file)</div><div class="mini" style="border:0;border-radius:0;max-height:220px"><table id="iSrc"></table></div></div>
+<div class="sheetbox"><div class="tt">Client tracker, cell A1: =IMPORTRANGE("https://docs.google.com/…/d/1AbC…","Daily!A1:F26")</div><div id="iDst"></div></div>
+</div></div>
+</section>
+
+<section class="ch" id="cf">
+<p class="q">Conditional formatting</p>
+<h2>Let colour point at the problem</h2>
+<p class="ans">A rule colours cells that meet a condition: greater than a target, top 10%, duplicates, or a colour scale from best to worst. In Excel: Home › Conditional Formatting. In Sheets: Format › Conditional formatting. Below, CPL by campaign and day.</p>
+<div class="lab"><div class="lh"><h3>Lab: write the rule</h3><span>Applied to the CPL grid</span></div>
+<div class="lb two">
+<div style="display:grid;gap:12px">
+<label class="f">Rule<select id="cRule"><option value="gt">Greater than</option><option value="lt">Less than</option><option value="scale">Colour scale (low good, high bad)</option><option value="blank">Is empty or error</option></select></label>
+<label class="f" id="cValW">Value (₹ CPL)<input type="number" id="cVal" value="150" step="10"></label>
+<p class="fine">Tip: point the rule at the target in a cell (for example $H$1) instead of typing the number, so changing the target recolours everything.</p>
+</div>
+<div style="display:grid;gap:10px"><div class="mini"><table id="cOut"></table></div><p class="note" id="cTxt"></p></div>
+</div></div>
+</section>
+
+<section class="ch" id="cheat">
+<p class="q">Cheat sheet</p>
+<h2>Syntax for every function in this session</h2>
+<div class="scroll"><table class="r" id="cheatT"></table></div>
+</section>
+
+<section class="ch" id="quiz">
+<h2>Check yourself</h2>
+<p class="fine" id="qs" style="margin:8px 0 14px">0 of 7 answered</p>
+<div class="qz" id="qz"></div>
+</section>
+
+<section class="ch">
+<div class="verify"><b>Before the session</b>
+<ul>
+<li>Availability: XLOOKUP, SORT, FILTER and UNIQUE need Excel 2021 or Microsoft 365 (older Excel uses INDEX/MATCH and VLOOKUP). All work in Google Sheets. QUERY, IMPORTRANGE and ARRAYFORMULA are Sheets-only.</li>
+<li>In Google Sheets, CONCAT joins only two values; use CONCATENATE, TEXTJOIN or &amp; for more. In Excel, CONCAT takes many.</li>
+<li>Timelines are an Excel pivot feature; Sheets has slicers but I couldn’t confirm an identical pivot timeline there, so use a date-range filter or slicer instead.</li>
+<li>WEEKDAY results here use the default (Sunday = 1).</li>
+<li>All campaign data on this page is sample data.</li>
+</ul></div>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap">Aristok training, Month 1–3, session 2. Next: session 3, email writing.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+/* data */
+const CAMPS=[['GS_PUN_Brand_EXA',900,9],['GS_PUN_Generic_BRD',2600,14],['GS_MUM_Brand_EXA',1200,10],['MT_MUM_Leads_ADV',3100,15],['MT_PUN_Leads_ADV',2200,12]];
+const CITY={PUN:'Pune',MUM:'Mumbai'},CHAN={GS:'Google Search',MT:'Meta'};
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const DAYS=[1,2,3,4,5].map(d=>new Date(Date.UTC(2026,11,d)));
+const ROWS=[];DAYS.forEach((dt,di)=>CAMPS.forEach(([n,b,l])=>{const sp=Math.round(b*(.8+.4*rnd())),ld=Math.max(0,Math.round(l*(.6+.8*rnd())));const p=n.split('_');ROWS.push({date:dt,di,name:n,raw:n,city:CITY[p[1]],chan:CHAN[p[0]],spend:sp,leads:ld})}));
+ROWS[12].raw=' GS_MUM_Brand_EXA  ';ROWS[23].leads=0;
+const TGT=[['GS_PUN_Brand_EXA',120,'West'],['GS_PUN_Generic_BRD',300,'West'],['GS_MUM_Brand_EXA',150,'West'],['MT_MUM_Leads_ADV',220,'West'],['MT_PUN_Leads_ADV',200,'West']];
+const dfmt=d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'UTC'});
+let TRIM=false;const nm=r=>TRIM?r.raw.trim():r.raw;
+const COLV={B:r=>nm(r),C:r=>r.city,D:r=>r.chan};const COLN={B:'Campaign',C:'City',D:'Channel',E:'Spend',F:'Leads'};
+
+/* data table */
+let hit=new Set(),extra=null;
+const renderData=()=>{$('data').innerHTML=`<tr><th class="rn"></th><th>A Date</th><th>B Campaign</th><th>C City</th><th>D Channel</th><th class="n">E Spend</th><th class="n">F Leads</th>${extra?`<th class="n">G ${esc(extra.h)}</th>`:''}</tr>`+
+ ROWS.map((r,i)=>`<tr class="${hit.has(i)?'hit':''}"><td class="rn">${i+2}</td><td>${dfmt(r.date)}</td><td class="sp">${esc(nm(r)).replace(/ /g,'<span style="color:var(--or)">·</span>')}</td><td>${r.city}</td><td>${r.chan}</td><td class="n">${r.spend.toLocaleString('en-IN')}</td><td class="n">${r.leads}</td>${extra?`<td class="n ${extra.v[i]&&extra.v[i].e?'err':''}">${extra.v[i]&&extra.v[i].e?extra.v[i].e:esc(extra.v[i]??'')}</td>`:''}</tr>`).join('')};
+
+/* functions */
+const uniq=a=>[...new Set(a)];
+const opts=(arr,cur)=>arr.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${v==cur?'selected':''}>${esc(l)}</option>`}).join('');
+const rowOpts=()=>ROWS.map((r,i)=>[i,`Row ${i+2}: ${r.raw.trim()}, ${dfmt(r.date)}`]);
+const FN=[
+{id:'sumifs',g:'Sum and count',n:'SUMIFS / COUNTIFS / AVERAGEIFS',d:'Totals (or counts, or averages) only the rows that meet every condition you give.',
+ st:{fn:'SUMIFS',m:'E',c:'B',v:'GS_MUM_Brand_EXA',dt:'0'},
+ ui:s=>[['fn','Function',['SUMIFS','COUNTIFS','AVERAGEIFS']],['m','Sum this',[['E','E Spend'],['F','F Leads']],s.fn=='COUNTIFS'],['c','Where column',[['B','B Campaign'],['C','C City'],['D','D Channel']]],['v','equals',uniq(ROWS.map(r=>s.c=='B'?r.name:COLV[s.c](r)))],['dt','and date from',[['0','Any date'],...DAYS.map((d,i)=>[String(i),'≥ '+dfmt(d)]).slice(1)]]],
+ run:s=>{const idx=ROWS.map((r,i)=>i).filter(i=>COLV[s.c](ROWS[i])===s.v&&ROWS[i].di>=+s.dt);const vals=idx.map(i=>s.m=='E'?ROWS[i].spend:ROWS[i].leads);
+  const d=+s.dt?`,A2:A26,">="&DATE(2026,12,${+s.dt+1})`:'';const f=s.fn=='COUNTIFS'?`=COUNTIFS(${s.c}2:${s.c}26,"${s.v}"${d})`:`=${s.fn}(${s.m}2:${s.m}26,${s.c}2:${s.c}26,"${s.v}"${d})`;
+  let res=s.fn=='SUMIFS'?(s.m=='E'?inr(vals.reduce((a,b)=>a+b,0)):vals.reduce((a,b)=>a+b,0)):s.fn=='COUNTIFS'?idx.length:(idx.length?(vals.reduce((a,b)=>a+b,0)/idx.length).toFixed(1):'#DIV/0!');
+  const tip=s.c=='B'&&s.v=='GS_MUM_Brand_EXA'&&!TRIM?'Only 4 rows match, not 5: row 14 has spaces around the name, so it isn’t an exact match. Tick “Clean names with TRIM” and watch the total change.':s.fn=='AVERAGEIFS'?'AVERAGEIFS averages the daily values. For CPL, divide total spend by total leads instead; the average of daily CPLs is not the same.':'Each extra pair of range and condition narrows the match: all conditions must be true (AND).';
+  return{f,res,hit:idx,tip}}},
+{id:'xlookup',g:'Lookup',n:'XLOOKUP',d:'Finds a value in one column and returns the matching value from another. Here: the target CPL for a row’s campaign, from a “Targets” sheet.',
+ st:{row:'12',ret:'B'},ui:s=>[['row','Look up row',rowOpts()],['ret','Return',[['B','Target CPL'],['C','Market']]]],
+ run:s=>{const r=ROWS[+s.row],k=nm(r),t=TGT.find(x=>x[0]===k);const f=`=XLOOKUP(B${+s.row+2},Targets!A2:A6,Targets!${s.ret}2:${s.ret}6,"Not found")`;
+  return{f,res:t?(s.ret=='B'?'₹'+t[1]:t[2]):'Not found',err:!t,hit:[+s.row],view:tgtTable(k),tip:t?'XLOOKUP matches exactly by default. The fourth argument is what to show when nothing matches.':'The name in this row has stray spaces, so it matches nothing. Fix: =XLOOKUP(TRIM(B14),…), or clean the column first.'}}},
+{id:'index',g:'Lookup',n:'INDEX + MATCH',d:'MATCH finds the position of a value in a list; INDEX returns the item at that position from another list. Works in every Excel version.',
+ st:{row:'3'},ui:s=>[['row','Look up row',rowOpts()]],
+ run:s=>{const k=nm(ROWS[+s.row]),p=TGT.findIndex(x=>x[0]===k);const f=`=INDEX(Targets!B2:B6,MATCH(B${+s.row+2},Targets!A2:A6,0))`;
+  return{f,res:p<0?'#N/A':'₹'+TGT[p][1],err:p<0,hit:[+s.row],view:`<p class="fine" style="font-size:14px">Step 1: MATCH(…, 0) returns <b>${p<0?'#N/A':p+1}</b> (position in the list; 0 means exact match).<br>Step 2: INDEX(Targets!B2:B6, ${p<0?'#N/A':p+1}) returns <b>${p<0?'#N/A':'₹'+TGT[p][1]}</b>.</p>`+tgtTable(k),tip:'Use INDEX/MATCH when XLOOKUP isn’t available, or when the return column is left of the lookup column (VLOOKUP can’t do that).'}}},
+{id:'text',g:'Text',n:'LEFT / MID / RIGHT',d:'Cut characters from text: from the left, from the middle (start position + length), or from the right. Perfect for splitting campaign naming conventions.',
+ st:{fn:'MID',row:'0',st:'4',n:'3'},ui:s=>[['fn','Function',['LEFT','MID','RIGHT']],['row','Text in row',rowOpts()],['st','Start at',Array.from({length:18},(_,i)=>String(i+1)),s.fn!='MID'],['n','Number of characters',Array.from({length:18},(_,i)=>String(i+1))]],
+ run:s=>{const t=nm(ROWS[+s.row]),n=+s.n,st=+s.st;let a,b;if(s.fn=='LEFT'){a=0;b=n}else if(s.fn=='RIGHT'){a=Math.max(0,t.length-n);b=t.length}else{a=st-1;b=st-1+n}
+  const out=t.slice(a,b);const f=s.fn=='MID'?`=MID(B${+s.row+2},${st},${n})`:`=${s.fn}(B${+s.row+2},${n})`;
+  return{f,res:'"'+out+'"',hit:[+s.row],view:`<div class="chars">${[...t].map((c,i)=>`<div><b class="${i>=a&&i<b?'on':''} ${c==' '?'sp':''}">${c==' '?'·':esc(c)}</b><i>${i+1}</i></div>`).join('')}</div>`,
+  tip:t!==t.trim()?'This name starts with a space, so every position is off by one. TRIM first: =MID(TRIM(B14),4,3).':'Split the convention: LEFT(B2,2) gives the channel, MID(B2,4,3) the city, RIGHT(B2,3) the match type.'}}},
+{id:'trim',g:'Text',n:'TRIM',d:'Removes spaces at the start and end of text, and turns double spaces inside it into single ones. Run it on any pasted or exported names before lookups.',
+ st:{row:'12'},ui:s=>[['row','Row',rowOpts()]],
+ run:s=>{const t=ROWS[+s.row].raw;return{f:`=TRIM(B${+s.row+2})`,res:'"'+t.trim()+'"',hit:[+s.row],view:`<p class="fine" style="font-size:14px">LEN before: <b>${t.length}</b>. LEN after TRIM: <b>${t.trim().length}</b>.</p><div class="chars">${[...t].map(c=>`<div><b class="${c==' '?'on':''}">${c==' '?'·':esc(c)}</b></div>`).join('')}</div>`,tip:'Highlighted boxes are the spaces TRIM removes. =LEN(B14)<>LEN(TRIM(B14)) flags dirty cells.'}}},
+{id:'concat',g:'Text',n:'CONCAT and &',d:'Joins text. Use it to build labels or keys from several columns.',
+ st:{row:'0',sep:' | '},ui:s=>[['row','Row',rowOpts()],['sep','Separator',[[' | ',' | (pipe)'],['_','_ (underscore)'],[' - ',' - (dash)']]]],
+ run:s=>{const r=ROWS[+s.row],n=+s.row+2;return{f:`=CONCAT(C${n},"${s.sep}",D${n})   or   =C${n}&"${s.sep}"&D${n}`,res:'"'+r.city+s.sep+r.chan+'"',hit:[+s.row],tip:'Excel’s CONCAT takes many parts. In Google Sheets, CONCAT takes only two, so use & or CONCATENATE or TEXTJOIN there.'}}},
+{id:'date',g:'Date',n:'Date functions',d:'Dates are numbers underneath (days since 1900), so you can add, subtract and pull parts out of them.',
+ st:{row:'2'},ui:s=>[['row','Date in row',rowOpts()]],
+ run:s=>{const d=ROWS[+s.row].date,n=+s.row+2,eom=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));const L=[[`=DATE(2026,12,${d.getUTCDate()})`,dfmt(d)+' 2026'],[`=DAY(A${n})`,d.getUTCDate()],[`=MONTH(A${n})`,d.getUTCMonth()+1],[`=YEAR(A${n})`,d.getUTCFullYear()],[`=WEEKDAY(A${n})`,d.getUTCDay()+1+' ('+d.toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})+', Sunday = 1)'],[`=TEXT(A${n},"ddd")`,d.toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})],[`=EOMONTH(A${n},0)`,dfmt(eom)],[`=EOMONTH(A${n},0)-A${n}`,(eom-d)/864e5+' days left in the month'],['=TODAY()','today’s date, updates daily']];
+  return{f:`Date in A${n}: ${dfmt(d)} 2026`,res:L.length+' results below',hit:[+s.row],view:`<div class="mini"><table>${L.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td></tr>`).join('')}</table></div>`,tip:'Days to month end × average daily spend = spend still to come. That’s the basis of a month-end pacing sheet.'}}},
+{id:'sort',g:'Arrays',n:'SORT',d:'Returns the range sorted by a column, without touching the original data.',
+ st:{col:'5',asc:'FALSE'},ui:s=>[['col','Sort by column',[['5','E Spend'],['6','F Leads'],['1','A Date']]],['asc','Order',[['FALSE','Highest first'],['TRUE','Lowest first']]]],
+ run:s=>{const k=s.col=='5'?'spend':s.col=='6'?'leads':'di',so=[...ROWS].sort((a,b)=>(s.asc=='TRUE'?1:-1)*(a[k]-b[k])).slice(0,6);
+  return{f:`=SORT(A2:F26,${s.col},${s.asc})`,res:'25 rows, re-ordered',hit:[],view:`<div class="mini"><table><tr><th>Date</th><th>Campaign</th><th class="n">Spend</th><th class="n">Leads</th></tr>${so.map(r=>`<tr><td>${dfmt(r.date)}</td><td>${esc(r.raw.trim())}</td><td class="n">${r.spend}</td><td class="n">${r.leads}</td></tr>`).join('')}</table></div><p class="fine">First 6 rows shown.</p>`,tip:'The middle number is the column’s position within the range (5 = the fifth column, E), not the column letter.'}}},
+{id:'filter',g:'Arrays',n:'FILTER',d:'Returns only the rows that meet a condition. Combine with SORT: =SORT(FILTER(…),5,FALSE).',
+ st:{c:'C',v:'Pune'},ui:s=>[['c','Where column',[['C','C City'],['D','D Channel']]],['v','equals',uniq(ROWS.map(r=>COLV[s.c](r)))]],
+ run:s=>{const idx=ROWS.map((r,i)=>i).filter(i=>COLV[s.c](ROWS[i])==s.v);return{f:`=FILTER(A2:F26,${s.c}2:${s.c}26="${s.v}")`,res:idx.length+' rows',hit:idx,tip:'FILTER spills: the result fills as many rows as needed below the cell. Keep the space below it empty, or you get a #SPILL! (Excel) or #REF! (Sheets) error.'}}},
+{id:'array',g:'Arrays',n:'ARRAYFORMULA (Sheets)',d:'Runs one formula down a whole column, so new rows get the calculation automatically.',
+ st:{g:'yes'},ui:s=>[['g','Guard against zero leads',[['yes','Yes, with IF'],['no','No']]]],
+ run:s=>{const v=ROWS.map(r=>r.leads?Math.round(r.spend/r.leads):(s.g=='yes'?'':{e:'#DIV/0!'}));extra={h:'CPL',v};
+  return{f:s.g=='yes'?'=ARRAYFORMULA(IF(F2:F26=0,"",E2:E26/F2:F26))':'=ARRAYFORMULA(E2:E26/F2:F26)',res:'CPL filled in column G',hit:[],tip:s.g=='yes'?'Row 25 has 0 leads, so the IF leaves it blank instead of erroring.':'Row 25 had 0 leads and shows #DIV/0!. Add the IF guard.'}}}];
+const tgtTable=k=>`<div class="mini"><table><tr><th colspan="3">Sheet “Targets”</th></tr><tr><th>A Campaign</th><th class="n">B Target CPL</th><th>C Market</th></tr>${TGT.map(t=>`<tr class="${t[0]===k?'hit':''}"><td>${t[0]}</td><td class="n">₹${t[1]}</td><td>${t[2]}</td></tr>`).join('')}</table></div>`;
+let cur=FN[0];
+const G=uniq(FN.map(f=>f.g));
+$('fns').innerHTML=G.map(g=>`<div class="fg"><span>${g}</span>${FN.filter(f=>f.g==g).map(f=>`<button type="button" class="chip" data-id="${f.id}" aria-pressed="${f===cur}">${f.n}</button>`).join('')}</div>`).join('');
+$('fns').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=FN.find(f=>f.id==b.dataset.id);$('fns').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderFn()};
+const renderFn=()=>{const s=cur.st;extra=null;
+ const ui=cur.ui(s).filter(u=>!u[3]);ui.forEach(u=>{const vals=u[2].map(o=>String(Array.isArray(o)?o[0]:o));if(!vals.includes(String(s[u[0]])))s[u[0]]=vals[0]});
+ $('fName').textContent=cur.n;$('fDesc').textContent=cur.d;
+ $('fCtl').innerHTML=ui.map(u=>`<label class="f">${u[1]}<select data-k="${u[0]}">${opts(u[2],s[u[0]])}</select></label>`).join('');
+ const r=cur.run(s);$('fFormula').textContent=r.f;$('fRes').textContent=r.res;$('fRes').className='v'+(r.err||String(r.res).startsWith('#')?' e':'');
+ $('fView').innerHTML=r.view||'';$('fTip').textContent=r.tip;hit=new Set(r.hit);renderData()};
+$('fCtl').onchange=e=>{const k=e.target.dataset.k;if(!k)return;cur.st[k]=e.target.value;renderFn()};
+$('trim').onchange=e=>{TRIM=e.target.checked;renderFn()};
+renderFn();
+
+/* pivot */
+const P={rows:'camp',vals:new Set(['spend','leads','cpl']),city:'All',chan:'All',a:0,b:4,pick:0};
+const VL=[['spend','Sum of Spend'],['leads','Sum of Leads'],['cpl','CPL']];
+$('pVals').innerHTML=VL.map(v=>`<button type="button" class="chip" data-v="${v[0]}" aria-pressed="true">${v[1]}</button>`).join('');
+const slc=(id,arr,key)=>{$(id).innerHTML=['All',...arr].map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${P[key]==v}">${v}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;P[key]=b.dataset.v;slc(id,arr,key);renderP()}};
+slc('pCity',['Pune','Mumbai'],'city');slc('pChan',['Google Search','Meta'],'chan');
+$('pVals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;P.vals.has(v)?P.vals.delete(v):P.vals.add(v);b.setAttribute('aria-pressed',P.vals.has(v));renderP()};
+$('pRows').onchange=e=>{P.rows=e.target.value;renderP()};
+const renderTl=()=>{$('pTl').innerHTML=DAYS.map((d,i)=>`<button type="button" data-i="${i}" class="${i>=P.a&&i<=P.b?'on':''}">${dfmt(d)}</button>`).join('')};
+$('pTl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(P.pick==0){P.a=i;P.b=i;P.pick=1}else{P.a=Math.min(P.a,i);P.b=Math.max(P.a,i);P.pick=0}renderTl();renderP()};
+const renderP=()=>{const rs=ROWS.filter(r=>(P.city=='All'||r.city==P.city)&&(P.chan=='All'||r.chan==P.chan)&&r.di>=P.a&&r.di<=P.b);
+ const kf={camp:r=>r.name,city:r=>r.city,chan:r=>r.chan,date:r=>dfmt(r.date)}[P.rows];const grp={};rs.forEach(r=>{const k=kf(r);(grp[k]??=({spend:0,leads:0})).spend+=r.spend;grp[k].leads+=r.leads});
+ const ks=Object.keys(grp),mx=Math.max(1,...ks.map(k=>grp[k].spend)),tot=ks.reduce((a,k)=>({spend:a.spend+grp[k].spend,leads:a.leads+grp[k].leads}),{spend:0,leads:0});
+ const V=VL.filter(v=>P.vals.has(v[0]));const cell=(g,v)=>v=='cpl'?(g.leads?inr(g.spend/g.leads):'–'):v=='spend'?inr(g.spend)+`<span class="pbar" style="width:${g.spend/mx*100}%"></span>`:g.leads;
+ $('pOut').innerHTML=`<tr><th>Row labels</th>${V.map(v=>`<th class="n">${v[1]}</th>`).join('')}</tr>`+ks.map(k=>`<tr><td>${esc(k)}</td>${V.map(v=>`<td class="n">${cell(grp[k],v[0])}</td>`).join('')}</tr>`).join('')+`<tr><td><b>Grand total</b></td>${V.map(v=>`<td class="n"><b>${v[0]=='spend'?inr(tot.spend):cell(tot,v[0])}</b></td>`).join('')}</tr>`;
+ const best=ks.filter(k=>grp[k].leads).sort((a,b)=>grp[a].spend/grp[a].leads-grp[b].spend/grp[b].leads)[0];
+ $('pTxt').textContent=ks.length?`${rs.length} source rows, ${dfmt(DAYS[P.a])} to ${dfmt(DAYS[P.b])}. Lowest CPL: ${best} at ${inr(grp[best].spend/grp[best].leads)}. Note CPL is total spend ÷ total leads, which a pivot’s “average” would get wrong.`:'No rows match these slicers.'};
+renderTl();renderP();
+
+/* query */
+const renderQ=()=>{const g=$('qG').value,m=$('qM').value,w=$('qW').value,o=$('qO').value,l=$('qL').value;
+ const s=`select ${g}, sum(${m})${w?' where '+w:''} group by ${g} order by sum(${m}) ${o}${l?' limit '+l:''}`;$('qF').textContent=`=QUERY(Daily!A1:F26,"${s}",1)`;
+ const kf={A:r=>dfmt(r.date),B:r=>r.name,C:r=>r.city,D:r=>r.chan}[g];const wf=!w?()=>1:w.startsWith('C')?r=>r.city==w.split("'")[1]:w.startsWith('D')?r=>r.chan=='Meta':r=>r.spend>2000;
+ const grp={};ROWS.filter(wf).forEach(r=>{const k=kf(r);grp[k]=(grp[k]||0)+(m=='E'?r.spend:r.leads)});let ks=Object.keys(grp).sort((a,b)=>(o=='desc'?-1:1)*(grp[a]-grp[b]));if(l)ks=ks.slice(0,+l);
+ $('qOut').innerHTML=`<tr><th>${COLN[g]||'Date'}</th><th class="n">sum ${COLN[m]}</th></tr>`+ks.map(k=>`<tr><td>${esc(k)}</td><td class="n">${m=='E'?inr(grp[k]):grp[k]}</td></tr>`).join('')};
+['qG','qM','qW','qO','qL'].forEach(i=>$(i).onchange=renderQ);renderQ();
+
+/* importrange */
+const srcT=`<tr><th>Date</th><th>Campaign</th><th class="n">Spend</th></tr>`+ROWS.slice(0,8).map(r=>`<tr><td>${dfmt(r.date)}</td><td>${esc(r.name)}</td><td class="n">${r.spend}</td></tr>`).join('')+`<tr><td colspan="3" class="fine">…17 more rows</td></tr>`;
+$('iSrc').innerHTML=srcT;
+const renderI=ok=>{$('iDst').innerHTML=ok?`<div class="mini" style="border:0;border-radius:0;max-height:220px"><table>${srcT}</table></div><p class="fine" style="padding:8px 12px">Connected. Edits in the source file now flow here on their own.</p>`:`<table><tr><td class="err" style="font-size:18px">#REF!</td></tr></table><div class="pop"><b>You need to connect these sheets.</b><span>This shows the first time a file imports from another.</span><button type="button" class="btn" id="iAllow">Allow access</button></div>`;
+ if(!ok)$('iAllow').onclick=()=>renderI(true)};
+renderI(false);
+
+/* conditional formatting */
+const CPL={};ROWS.forEach(r=>{(CPL[r.name]??={})[r.di]=r.leads?Math.round(r.spend/r.leads):null});
+const allC=Object.values(CPL).flatMap(o=>Object.values(o)).filter(v=>v!=null),lo=Math.min(...allC),hi=Math.max(...allC);
+const renderC=()=>{const rule=$('cRule').value,v=+$('cVal').value;$('cValW').hidden=rule=='scale'||rule=='blank';let n=0;
+ $('cOut').innerHTML=`<tr><th>Campaign</th>${DAYS.map(d=>`<th class="n">${dfmt(d)}</th>`).join('')}</tr>`+Object.keys(CPL).map(k=>`<tr><td>${k}</td>${DAYS.map((_,i)=>{const x=CPL[k][i];let st='';
+  if(rule=='gt'&&x!=null&&x>v||rule=='lt'&&x!=null&&x<v||rule=='blank'&&x==null){st='background:var(--or);color:var(--onor)';n++}
+  if(rule=='scale'&&x!=null){const t=(x-lo)/(hi-lo||1);st=`background:color-mix(in srgb,var(--or) ${Math.round(t*85)}%,var(--good-soft))`+(t>.6?';color:var(--onor)':'')}
+  return`<td class="heat" style="${st}">${x==null?'#DIV/0!':'₹'+x}</td>`}).join('')}</tr>`).join('');
+ $('cTxt').textContent=rule=='scale'?'The darker the cell, the higher the CPL. Scan for a row or day that stays dark.':rule=='blank'?`${n} cell flagged: a day with zero leads. Worth checking tracking before blaming the campaign.`:`${n} of 25 cells ${rule=='gt'?'above':'below'} ₹${v}.`};
+['cRule','cVal'].forEach(i=>$(i).addEventListener('input',renderC));renderC();
+
+/* cheat sheet */
+const CH=[['Sum and count',[['SUMIFS','=SUMIFS(sum_range, criteria_range1, criterion1, …)','=SUMIFS(E:E,C:C,"Pune")'],['COUNTIFS','=COUNTIFS(criteria_range1, criterion1, …)','=COUNTIFS(F:F,0)'],['AVERAGEIFS','=AVERAGEIFS(avg_range, criteria_range1, criterion1, …)','=AVERAGEIFS(E:E,D:D,"Meta")']]],
+['Lookup',[['XLOOKUP','=XLOOKUP(value, lookup_array, return_array, [if_not_found])','=XLOOKUP(B2,Targets!A:A,Targets!B:B,"–")'],['INDEX','=INDEX(range, row_number)','=INDEX(Targets!B2:B6,3)'],['MATCH','=MATCH(value, range, 0)','=MATCH(B2,Targets!A2:A6,0)']]],
+['Text',[['LEFT / RIGHT','=LEFT(text, n) / =RIGHT(text, n)','=LEFT(B2,2)'],['MID','=MID(text, start, n)','=MID(B2,4,3)'],['TRIM','=TRIM(text)','=TRIM(B2)'],['CONCAT / &','=CONCAT(a, b, …) or =a&b','=C2&" | "&D2']]],
+['Date',[['DATE','=DATE(year, month, day)','=DATE(2026,12,1)'],['EOMONTH','=EOMONTH(date, months)','=EOMONTH(A2,0)'],['WEEKDAY / TEXT','=WEEKDAY(date) / =TEXT(date,"ddd")','=TEXT(A2,"ddd")']]],
+['Arrays',[['SORT','=SORT(range, column_index, is_ascending)','=SORT(A2:F26,5,FALSE)'],['FILTER','=FILTER(range, condition)','=FILTER(A2:F26,C2:C26="Pune")'],['ARRAYFORMULA (Sheets)','=ARRAYFORMULA(formula over ranges)','=ARRAYFORMULA(E2:E26/F2:F26)']]],
+['Sheets only',[['QUERY','=QUERY(range, "select … where … group by …", headers)','=QUERY(A1:F26,"select B, sum(E) group by B",1)'],['IMPORTRANGE','=IMPORTRANGE("url", "Sheet!range")','=IMPORTRANGE("https://…","Daily!A1:F26")']]],
+['Tools, not functions',[['Pivot table','Insert › PivotTable (Excel) / Insert › Pivot table (Sheets)','Rows: Campaign; Values: Spend, Leads'],['Slicer / Timeline','PivotTable Analyze › Insert Slicer / Insert Timeline (Excel)','Slicer on City'],['Conditional formatting','Home › Conditional Formatting (Excel) / Format › Conditional formatting (Sheets)','CPL greater than target']]]];
+$('cheatT').innerHTML='<tr><th>Function</th><th>Syntax</th><th>Example on this data</th></tr>'+CH.map(([g,r])=>`<tr class="grp"><td colspan="3">${g}</td></tr>`+r.map(x=>`<tr><td><b>${x[0]}</b></td><td><code>${esc(x[1])}</code></td><td><code>${esc(x[2])}</code></td></tr>`).join('')).join('');
+
+/* quiz */
+const Q=[['SUMIFS for a campaign returns less than expected. The most likely cause?',['The sum range is too long','Some names have stray spaces','SUMIFS ignores dates'],1,'Exact text matching fails on hidden spaces. Clean with TRIM.'],
+['=MID("GS_PUN_Brand_EXA",4,3) returns…',['"PUN"','"_PU"','"Bra"'],0,'Start at character 4 (P), take 3 characters.'],
+['XLOOKUP isn’t available in your client’s old Excel. What do you use?',['INDEX + MATCH','SUMIFS','CONCAT'],0,'INDEX/MATCH does the same job in every version.'],
+['Daily CPLs were 100, 200 and 300. Is the overall CPL 200?',['Yes, always','Only if spend is the same each day','Never'],1,'Overall CPL is total spend ÷ total leads; the simple average only matches when the days carry equal weight.'],
+['In =SORT(A2:F26,5,FALSE), what is 5?',['Sort the top 5 rows','The fifth column of the range','Column E only if it’s numeric'],1,'It’s the column position inside the range.'],
+['IMPORTRANGE shows #REF! the first time. What do you do?',['Rewrite the formula','Click Allow access','Copy-paste the data'],1,'The first import between two files needs permission once.'],
+['Which tool filters a pivot table by date with a draggable bar in Excel?',['Slicer','Timeline','Conditional formatting'],1,'A timeline is a slicer made for dates.']];
+let qa=0,qr=0;$('qz').innerHTML=Q.map((q,i)=>`<div class="qq" data-i="${i}"><p class="qt">${i+1}. ${q[0]}</p><div class="o">${q[1].map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('');
+$('qz').onclick=e=>{const b=e.target.closest('button'),c=b&&b.closest('.qq');if(!c||c.dataset.done)return;c.dataset.done=1;const q=Q[+c.dataset.i],j=+b.dataset.j,ok=j==q[2];qa++;if(ok)qr++;
+ c.querySelectorAll('button').forEach(x=>{if(+x.dataset.j==q[2])x.classList.add('r');else if(x==b)x.classList.add('w');x.disabled=true});
+ const f=c.querySelector('.fb');f.hidden=false;f.innerHTML=`<b>${ok?'Right.':'Not quite.'}</b> ${q[3]}`;$('qs').textContent=qa<Q.length?`${qa} of ${Q.length} answered, ${qr} right`:`Done: ${qr} of ${Q.length} right`};
+}
+</script>
